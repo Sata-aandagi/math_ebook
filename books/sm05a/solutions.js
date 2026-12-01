@@ -324,6 +324,32 @@ export const Q4_STEPS = [
   },
 ];
 
+/* Practice 3a's answer tex, used only by the reveal stage in media/guide-p3a.html.
+   Like P1_STEPS it is deliberately NOT part of SOLUTIONS: the page shows the inline
+   animation, and no reader — not even one running a stale cached solutions.js — may
+   draw a typed answer behind it. */
+export const P3A_STEPS = [
+  {
+    steps: [
+      t(raw`Let $f(x) = (x+k)(x+k-7)+2(k-39)$.`),
+      ...eqParts(raw`(3+k)(3+k-7)+2(k-39)`, [
+        ["By the remainder theorem,", [raw`f(3)`, "0"]],
+        [[raw`(3+k)(3+k-7)+2(k-39)`, "0"]],
+        [
+          [raw`(3+k)(k-4)+2k-78`, "0"],
+          [raw`3k+k^2-12-4k+2k-78`, "0"],
+          [raw`k^2+k-90`, "0"],
+        ],
+        [
+          [raw`(k-9)(k+10)`, "0"],
+          [raw`k+10`, "0", true, raw`k-9`, "0"],
+          [raw`k`, raw`\underline{-10}`, true, raw`k`, raw`\underline{9}`],
+        ],
+      ]),
+    ],
+  },
+];
+
 export const SOLUTIONS = [
   /* ---------------------------------------------------------------- Practice 1 */
   {
@@ -673,27 +699,10 @@ export const SOLUTIONS = [
   /* ---------------------------------------------------------------- Practice 3a */
   {
     id: "p3a",
-    boxes: [
-      {
-        steps: [
-          t(raw`Let $f(x) = (x+k)(x+k-7)+2(k-39)$.`),
-          ...eqParts(raw`(3+k)(3+k-7)+2(k-39)`, [
-            ["By the remainder theorem,", [raw`f(3)`, "0"]],
-            [[raw`(3+k)(3+k-7)+2(k-39)`, "0"]],
-            [
-              [raw`(3+k)(k-4)+2k-78`, "0"],
-              [raw`3k+k^2-12-4k+2k-78`, "0"],
-              [raw`k^2+k-90`, "0"],
-            ],
-            [
-              [raw`(k-9)(k+10)`, "0"],
-              [raw`k+10`, "0", true, raw`k-9`, "0"],
-              [raw`k`, raw`\underline{-10}`, true, raw`k`, raw`\underline{9}`],
-            ],
-          ]),
-        ],
-      },
-    ],
+    // The answer is the inline animation in book.json "media"; the tex lives in
+    // P3A_STEPS, outside this list, so no stale file can draw it on the page.
+    printed: true,
+    boxes: [],
   },
 
   /* ---------------------------------------------------------------- Practice 3b (MC) */

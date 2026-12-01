@@ -528,3 +528,40 @@ whose dividend or divisor carries a `0x` placeholder (sm05b Q11–Q13 and Practi
 - **Hold it for the same 3 s beat** as an operation (3.0 ± 0.15 s), entry/exit inside the beat.
 - **Say what you lit.** Report the exact terms each remark highlights, so the teacher can trim one if
   the wording meant only the other.
+
+### 10.3 A printed working revealed line by line (`reveal.js`)
+
+Not every answer is a division. Practice 3a of sm05a is a chain of aligned rows, and its clip shows the
+same rows the page used to draw, one line per beat, with the teacher's thinking beside them. The device
+is `books/sm05a/media/reveal.js` + `reveal.css`; a page is thin (`guide-p3a.html`).
+
+- **Same rows, same baselines.** Render the answer's own `t()`/`m()` steps with the reader's markup and
+  metrics — `.abox` padding `4px 7px 5px`, `.ln` padding `0.06em 0.1em 0.5em`, `.ln.m` indent `0.9em`,
+  12.5 px serif, `.katex` at `1.04em` — then prove it: `node tools/qa/baseline_probe.mjs sm05a p3a`
+  compares every line and every KaTeX row against the reading saved in
+  `reference/guides/<q>-baselines.json` and fails above 1 px. (p3a: 0.01 px.)
+- **Save the reading before the page stops drawing it.** Once `printed: true` and `boxes: []` replace the
+  typed answer, the reader has nothing to compare against, so `--read` must be run first.
+- **A frame that starts above the block:** the panel must sit 8 pt under the question, but the reader
+  draws the block at the region's top. When the two differ by 2 pt, keep the region where the rule needs
+  it and draw the block at `topPt: -2` — the rows stay on the reader's baselines and only transparent
+  top padding falls outside the frame.
+- **Do not cover the printed frame's rules.** A region taken from an answer *area* can end a few points
+  below the box's own bottom line; an opaque video over it erases the middle of that rule. Stop the
+  panel just above the rule (p3a: 0.3 pt above the line at 361.0) and say so in the report.
+- **Notes sit right of the working** — in one column beside the rows (p3a: aligned with the thinking
+  cloud's left edge), except a note whose own group has a long "or" line: that one is **top-aligned with
+  its row** and pushed right of the group's widest ink (p3a: `solve quadratic equation` at 362.1 pt, clear
+  of the line that reaches 360.3). In with their beat and out before the next unless kept to the end. A
+  note may cover finished rows but never the step it belongs to: the audit reports `own` in px² and
+  requires 0.
+- **The cloud** (p3a only, so far): one line per beat, then a single 1 s shrink to its last line that
+  stays to the end; its three dots are the only pointer, and they must sit in the gap between the last
+  glyph of row 1 and the cloud's left edge — never on a glyph.
+- **A reveal beat is 2.0 s** (Chief, 2026-12-01), not the 3.0 s of a division callout: there is one new
+  line to read per beat and nothing moves. The audit reads the constant from `GUIDE.beat`, so a page that
+  changes it changes the band too.
+- **The audit** (`tools/qa/guide_audit.mjs`) branches on `GUIDE.device === "reveal"` and checks: every
+  line revealed exactly once in order, every beat at the stated constant, notes in and out with their
+  beat, the cloud's line spacing and its one shrink, zero own-overlap, nothing off-frame, and the 8 pt
+  clearance from the question's ink.

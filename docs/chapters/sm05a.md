@@ -352,6 +352,53 @@ page 6 was shifted to match (teacher, 2026-12-01, option A):
   boxes with 2 pt to spare); screenshot `reference/p6-after.png` shows both new rules, the old ones
   gone and the title outside the box.
 
+## Practice 3a (page 10): the reveal clip
+
+Practice 3a is not a division: its answer is the key's chain of aligned rows. The clip keeps every row
+exactly where the reader drew it and reveals them one beat at a time, with the thinking beside them
+(`media/reveal.js` + `reveal.css`, page `guide-p3a.html`; the rule is now
+[03-authoring-style.md](../03-authoring-style.md) §10.3).
+
+**Every row is the reader's row.** The stage renders `P3A_STEPS` (moved out of `SOLUTIONS`, which now
+carries `printed: true, boxes: []`) with the reader's own markup and metrics. Against the reading saved in
+`reference/guides/p3a-baselines.json` — taken before the typed answer disappeared —
+`baseline_probe.mjs sm05a p3a` reports **0.01 px** on every line box and every KaTeX row (5 line boxes,
+9 rows; tolerance 1 px). Block: **367.3 × 203.0 pt**.
+
+**The frame.** The printed box is 35.67–563.33 × 86.67–361.0 (0.5 pt stroke). The answer area is
+`[66, 132.7, 546, 360.7]` = **480 × 228 pt** → clip **1600 × 760** (3.333 px/pt, 12.5 pt type = 41.67 px,
+0 % skew). Two corrections to the region first measured:
+
+- **Top 130.7 → 132.7.** The question's text box ends at 124.7, so 130.7 was only 6.0 pt under it and
+  would have failed the 8 pt rule; 132.7 is exactly 8.0 pt under the box and 9.37 pt under the ink
+  (123.33). The block is drawn at `topPt: -2` so the rows keep their reader baselines — only 2 pt of
+  transparent top padding falls outside the frame.
+- **Bottom 365.6 → 360.7.** 365.6 lies 4.6 pt **below** the box's own bottom rule (361.0–361.33), so an
+  opaque panel there would have erased the middle of that rule. 360.7 stops 0.3 pt above it and still
+  leaves 25 pt under the last line.
+
+**Beats** (2.0 s each, entry/exit inside the beat):
+
+| # | t | what lands | beside it |
+| --- | --- | --- | --- |
+| 1 | 0.0 | `Let f(x) = (x+k)(x+k−7)+2(k−39).` | thinking cloud, line 1 |
+| 1b | 2.0 | — | cloud line 2 (`Set divisor = 0 → x = 3.`, red) |
+| 1c | 4.0 | — | cloud line 3 (`Remainder = f(3).`, `f( )` blue, `3` red) |
+| 1d | 6.0–7.0 | — | cloud shrinks to line 3 only (1 s) and stays |
+| 2 | 7.0 | `By the remainder theorem,` / `f(3) = 0` | note `It is also given that remainder = 0` |
+| 3 | 9.0 | `(3+k)(3+k−7)+2(k−39) = 0` | — |
+| 4 | 11.0 | `(3+k)(k−4)+2k−78 = 0`, `3k+k²−12−4k+2k−78 = 0`, `k²+k−90 = 0` | remark `simplify` |
+| 5 | 13.0 | `(k−9)(k+10) = 0`, `k+10 = 0 or k−9 = 0`, `k = −10 or k = 9` | note `solve quadratic equation`, kept |
+
+Clip **17.2 s / 516 frames / 343 629 B**, poster 25 072 B (frame 0 = row 1 only).
+
+**Notes** sit right of their own step and never cover it (`own` 0 px² on all 5 beats, nothing clamped):
+`It is also given…` 41.4–59.1 under the cloud at x 272, `simplify` 103.8–121.5 beside the three-line group
+at x 272, and `solve quadratic equation` **top-aligned with the third-last row** — top 142.17, left 362.1,
+96.3 × 17.7 pt to 458.4 — right of `(k−9)(k+10) = 0` and clear of the `or k−9 = 0` line beneath it
+(which reaches x 360.3, the widest ink of the working; the box keeps 21.6 pt of margin to the frame).
+The cloud's three dots march from row 1's last glyph to the bubble's left edge; no leader, no arrow.
+
 ## Feedback log
 
 | Date | Request | What changed |
@@ -378,6 +425,8 @@ page 6 was shifted to match (teacher, 2026-12-01, option A):
 | 2026-12-01 | Turn **q2** and **q4** into clips in the p1 style: the typed answer disappears (`printed: true`, `boxes: []`, tex in `Q2_STEPS`/`Q4_STEPS`), a reorder remark opens each one, q4 also gets the 0-coefficient remark pair, the conclusion sits beside the division as the reader sets it, poster = the first line, scrubber bottom-right | New shared stage `media/onediv.js` (the p1 device for a single division) + `guide-q2.html` / `guide-q4.html`. **1:1 holds**: 1600 px per 480 pt, 12.5 pt type = 41.67 px; against the reader's own 12.5 px tex every row baseline is within **0.01 pt** (q2 8 rows, q4 6 rows), block 142.6 / 111.4 pt, answer block at 22.2 pt with the conclusion at 240 / 258. q2: 10 beats, **34.90 s**, 1047 frames, 487 439 B, 1600 × 500. q4: 9 beats, **31.90 s**, 957 frames, 418 797 B, 1600 × 556. Callout gaps **7.95–8.27** / **8.22–8.27 pt**, own-step overlap **0 px²** on all 19 beats, no leaders/arrows; q2's last MULTIPLY box flips above its row (the 150 pt frame ends first) — new rule in §10.1. `media.js` names each panel `data-media` (page 3 holds two) and `guide_check` scopes itself to the question's own panel and to the page's grown-sheet shift. QA: `guide_audit` q2 9/9, q4 6/6, `guide_check` p1/q2/q4 all pass, `check_book` sm05a --shots clean, sm05b clean (2 warnings), `release_probe` 25/25 (incl. first-visit play); CACHE `ebooks-v75` |
 | 2026-12-01 | Four more notes: (1) the ordering beat's label is **`Rearrange`**, not `REMARK`; (2) every 0-coefficient step loses its **`REMARK` label word** (p1 b1/b4, q4 steps 2 and 5) — text, counter, box and position unchanged; (3) the **second** "add 0" remark lights only the **product row's `0x²`**, not the divisor's `0x`; (4) the whole animation must sit lower: the panel top and the first highlight at least **8 pt** under the printed question's ink | **Labels.** `guide-p1.html` and `onediv.js` now take a per-move `label` — `Rearrange` (shown as written, `.mix` drops the caps transform) and `""` (counter only, same box, same place) — and `guide_audit` reads the caption each box shows, failing a 0-coefficient beat that keeps a word or an ordering beat that is not `Rearrange`. **Highlight.** b4 and q4's step 5 now light `[[2,1,1]]` only; the first pair still lights the divisor's `0x`. **Clearance.** Question ink measured from the page images at 3 px/pt: p1 515.0, q2 252.0, q4 609.67 → regions p1 `[36.5, 524, 563, 785.28]` = 1600 × 794 (panel 9.00 pt, first highlight 17.80), q2 `[66, 260.2, 546, 408.4]` = 1600 × 494 (8.20 / 9.15), q4 `[66, 620, 546, 782]` = 1600 × 540 (10.33 / 13.20); `layout.json`, `book.json` **and** `extract.overrides` carry the same regions, and the scrub tops moved with the frames (p1 239.6, q2 130.2, q4 143.2). q2 could not grow: its panel bottom 408.4 is already 7.9 pt above q3's question ink (416.33), so its frame shrank to 148.2. `guide_audit` gained the label, second-0-coefficient and clearance checks; a **flipped** box now rounds down to the pixel (rounding up ate 0.3 pt of its 8 pt gap — q2's last MULTIPLY measured 7.74 before the fix, 8.00 after). `guide_check` gained "the panel starts at least 8 pt under the printed question" → **39 checks**. All three re-rendered: p1 **991 126 B** / poster 22 599 B, q2 **499 247 B** / 16 666 B, q4 **406 576 B** / 18 327 B, 19/10/9 beats at 3.0 s. QA: `guide_audit` p1 17/17, q2 9/9, q4 6/6; `guide_check` p1/q2/q4 39/39; `check_book` sm05a --shots clean, sm05b clean (2 warnings); `release_probe` 25/25; CACHE `ebooks-v76`. |
 | 2026-12-01 | The teacher chose **A**: pull p2's frame bottom to 322, move "Practice 3:" and the whole p3 block down ~30 pt (title outside the frame), and pull p3's frame bottom below `n = 69` with a little distance — the typed answers had outgrown both printed boxes | **The frames are PDF rects, so `space` alone cannot extend them** (a cut is blank paper; the side rules stop at the old bottom). Measured the answers properly: the **line-box** bottoms are p2 331.4 and p3 621.5 (ink/underline 318.6 and 609.6) — the frame must clear the line boxes or `place()` makes the answer scroll, so 322/594 would have scrolled p2 and cut p3's last line. The two gaps are baked into `pages/p06.jpg` (+120 px at 294.0, +228 px at 553.33; old bottom rules erased, new ones copied from the originals, both frames' side rules extended): p2 293.6 → **333.5**, p3 546.0 → **663.5**, page 841.92 → **957.98 pt**, image 1786 × 2526 → **1786 × 2874**. `layout.json` page 6 (height, 6 regions, anchors, every text row) shifted by +40.0 / +116.0; p2/p3 `space` removed (the room is real paper) and p2/p3/q8/q9 regions pinned in `extract.overrides`. Clearances: p2 ink → frame **14.9 pt**, p3 **13.9 pt**, "Practice 3:" 10.1 pt outside p2's box, q8 13.7 pt under p3's. Sheet 1027.98 pt — 29 pt **shorter** than before. QA: `check_book sm05a --shots` clean with **no p2/p3 scroll warning**, sm05b clean (2 old warnings), `guide_check` p1/q2/q4 pass, `release_probe` 25/25; CACHE `ebooks-v77`; proof shot `reference/p6-after.png`. Re-extracting p06.jpg from the PDF would undo the bake (recorded in `03-authoring-style.md` §1). |
+| 2026-12-01 | **Practice 3a** becomes a clip too: typed answer out (`printed: true`, `boxes: []`, tex in `P3A_STEPS`), the rows revealed one beat at a time with the thinking cloud beside `Let f(x) = …` and three notes; every row must sit on the reader's own baseline (≤ 1 px); 2.0 s per beat; cloud lines 2.0 s each then a 1 s shrink to `Remainder = f(3).`; notes right of their own step, never covering it | New shared stage `media/reveal.js` + `reveal.css`, page `guide-p3a.html` (thin: `P3A_STEPS` + the beats). **Baselines:** against the reading saved before the typed answer disappeared (`reference/guides/p3a-baselines.json`), `tools/qa/baseline_probe.mjs sm05a p3a` reports **0.01 px** on all 5 line boxes and all 9 KaTeX rows. **Two region corrections:** top **130.7 → 132.7** (130.7 was only 6.0 pt under the question's text box and would fail the 8 pt rule; 132.7 = 8.0 pt under the box, 9.37 under the ink 123.33, with the block drawn at `topPt: -2` so the rows keep their baselines), bottom **365.6 → 360.7** (365.6 lay 4.6 pt *below* the printed box's bottom rule at 361.0, so the panel would have erased the middle of that rule). Frame `[66, 132.7, 546, 360.7]` = 480 × 228 pt → clip 1600 × 760, 0 % skew. **Beats:** row 1 + cloud line 1 at 0, lines at 2 and 4, shrink 6–7, then beats at 7 / 9 / 11 / 13 — note `It is also given that remainder = 0` under the cloud, remark `simplify` beside the three-line group, note `solve quadratic equation` **top-aligned with `(k−9)(k+10) = 0`** at 142.17, left 362.1 (right of the `or k−9 = 0` line, which reaches x 360.3; the box ends at 458.4, 21.6 pt inside the frame) and kept. **17.2 s / 516 frames / 343 149 B**, poster 25 072 B, all five notes at **0 px² over their own step**, nothing clamped, no leader (the cloud's three dots are the only pointer). `guide_audit` gained a reveal branch (lines once and in order, the stated beat, notes in/out with their beat, the cloud's one shrink, own-overlap, clearance) and `guide_check` p3a passes **39 checks**; `check_book` sm05a --shots clean, sm05b clean (2 old warnings), `release_probe` 25/25; CACHE `ebooks-v79` |
+
 
 ## Known warnings
 

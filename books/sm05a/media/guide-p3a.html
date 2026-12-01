@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SM05 (A) — Practice 3a solution (inline)</title>
+<!--
+  The stage behind books/sm05a/media/guide-p3a.mp4 — the reveal device (reveal.js).
+
+  The frame is Practice 3a's answer area, [66, 132.7, 546, 360.7] pt = 480 × 228 pt,
+  at 1600 × 760 px: 480 pt of page is 1600 px, so the book's 12.5 pt type is
+  41.67 px and nothing is scaled. The reader sets the answer at the region's
+  top-left; the panel starts 2 pt below the block's own top (topPt = -2), so every
+  line still sits on the reader's baseline, and the panel's top is 8.0 pt under the
+  question's text box and 9.4 pt under its ink.
+
+  The beats (2 s each, entry and exit inside the beat):
+    Let f(x) = …  the working's first line, with the thinking cloud beside it
+    cloud line 1/2/3  one per beat, then the cloud shrinks to its last line (1 s)
+    By the remainder theorem, f(3) = 0   + the note "It is also given that remainder = 0"
+    (3+k)(3+k-7)+2(k-39) = 0
+    (3+k)(k-4)+2k-78 = 0 … k²+k-90 = 0    + the remark "simplify"
+    (k-9)(k+10) = 0 … k = 9, -10          + the note "solve quadratic equation", kept
+  No leader and no arrow anywhere: the notes sit right of their own step, and the
+  three dots are the cloud's only pointer.
+-->
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="reveal.css">
+<style>
+  html, body { width: 1600px; height: 760px; }
+  #stage, #camera, .scene { width: 1600px; height: 760px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../../vendor/katex/katex.min.js"></script>
+<script type="module">
+import { P3A_STEPS } from "../solutions.js";
+import { boot } from "./reveal.js";
+
+boot({
+  id: "p3a",
+  region: [480, 228],
+  at: [66, 132.7],
+  width: 1600,
+  height: 760,
+  topPt: -2,
+  leftPt: 0,
+  beat: 2.0,
+  steps: P3A_STEPS[0],
+  // The thinking cloud, beside the first line: the teacher's three lines, one per
+  // beat, the divisor in red and the function in blue. It shrinks to its last
+  // line (1 s) and stays to the end.
+  cloud: {
+    lines: [
+      'Find the remainder when <span class="bl">f(x)</span>÷<span class="rd">(x−3)</span>.',
+      '<span class="rd">Set divisor = 0 → x = 3.</span>',
+      'Remainder = <span class="bl">f(</span><span class="rd">3</span><span class="bl">)</span>.',
+    ],
+    lineDur: 2.0,
+  },
+  beats: [
+    { rows: [0] },
+    { rows: [1], note: { text: "It is also given that remainder = 0", kind: "note", anchor: { row: 1 }, align: "below", left: "cloud" } },
+    { rows: [2] },
+    { rows: [3], note: { text: "simplify", kind: "remark", anchor: { row: 3 }, align: "center" } },
+    { rows: [4], note: { text: "solve quadratic equation", kind: "note", anchor: { row: 4 }, align: "rowtop", left: "clear", keep: true } },
+  ],
+});
+</script>
+</body>
+</html>

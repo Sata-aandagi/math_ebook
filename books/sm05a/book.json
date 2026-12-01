@@ -424,6 +424,14 @@
           333.5
         ]
       },
+      "p3a": {
+        "region": [
+          66,
+          132.7,
+          546,
+          360.7
+        ]
+      },
       "p3": {
         "region": [
           66,
@@ -548,6 +556,24 @@
         "left": 352,
         "width": 120,
         "top": 143.2,
+        "height": 14
+      }
+    },
+    {
+      "page": 10,
+      "region": [
+        66,
+        132.7,
+        546,
+        360.7
+      ],
+      "src": "media/guide-p3a.mp4",
+      "poster": "media/guide-p3a.jpg",
+      "title": "Play the solution of Practice 3a",
+      "scrub": {
+        "left": 352,
+        "width": 120,
+        "top": 210,
         "height": 14
       }
     }
