@@ -6,13 +6,12 @@
 <!--
   The stage behind books/sm05a/media/guide-p1.mp4.
 
-  It is sized to the answer space inside the printed frame — 526.5 × 268.7 pt,
-  the region in layout.json and book.json — at 1600 × 816 px (H.264 needs even
-  dimensions; 526.5/268.7 = 1.9594 against 1600/816 = 1.9608, a 0.07 % skew
-  that is under one displayed pixel). The printed frame's top belt is the two
-  question lines (y 483.9–515.9 pt in layout.json), so the region starts just
-  under them and ends just above the frame's bottom rule: the panel never covers
-  a word of the question.
+  It is sized to the answer space inside the printed frame — 526.5 × 261.28 pt,
+  the region in layout.json and book.json — at 1600 × 794 px. The printed frame's
+  top belt is the two question lines (ink to y 515.0 pt in pages/p02.jpg), and
+  the teacher wants the panel itself at least 8 pt clear of that ink, so the
+  region starts at 524.0 (9.0 pt under) and ends just above the frame's bottom
+  rule at 785.28: the panel never covers a word of the question.
 
   The frame shows the two parts as the answer sheet does — (a) on the left,
   (b) on the right on the same top line, each label above its division and each
@@ -139,12 +138,14 @@
 import { P1_STEPS } from "../solutions.js";
 
 const WIDTH = 1600;
-const HEIGHT = 816;
+const HEIGHT = 794;
 const FPS = 30;
-/** The answer space inside the printed frame, in page points (layout.json p1). */
-const REGION_PT = { w: 526.5, h: 268.7 };
+/** The answer space inside the printed frame, in page points (layout.json p1).
+    The top starts 9.0 pt under the last question's ink (515.0 pt): the teacher
+    wants the panel — not just the first highlight — clear of the question. */
+const REGION_PT = { w: 526.5, h: 261.28 };
 /** Where that region sits on the page (layout.json), for reporting in page pt. */
-const REGION_AT = [36.5, 516.5];
+const REGION_AT = [36.5, 524.0];
 /** Stage px per page point: the region is 526.5 pt wide and the clip 1600 px. */
 const PT = WIDTH / REGION_PT.w;
 /** Distance between the two blocks, and from the frame's top to their labels. */
@@ -202,14 +203,17 @@ const MOVES = {
   ],
   b: [
     // The key writes the missing x term as 0x. The remark introduces that 0
-    // before anything is divided, and lights only the 0x it is about.
-    { kind: "REMARK", note: "Give each missing power a 0 coefficient", at: [[1, "div", 1]], show: [] },
+    // before anything is divided, and lights only the 0x it is about. It carries
+    // no label word (teacher, 2026-12-01): the sentence is the whole box; only
+    // the step counter stays.
+    { kind: "REMARK", label: "", note: "Give each missing power a 0 coefficient", at: [[1, "div", 1]], show: [] },
     { kind: "DIVIDE", tex: "-8x^{3}\\div 2x^{2}=-4x", at: [[1, 0, 0], [1, "div"], [0, 0, 0]], show: [[0, 0, 0]], point: [0, 0, 0] },
     { kind: "MULTIPLY", tex: "-4x(2x^{2}+3)=-8x^{3}-12x", at: [[1, "divall"], [0, 0, 0], [2, null, null]], show: [[2, null, null]], point: [1, "divall"] },
-    // The product's 0x² comes from the divisor's 0x: the remark names both and
-    // nothing else is on screen while it speaks. One sentence (teacher,
-    // 2026-11-27): the longer second half it used to carry said the same thing.
-    { kind: "REMARK", note: "Add a 0 coefficient for missing power", at: [[2, 1, 1], [1, "div", 1]], show: [] },
+    // The product's 0x² is the term that was missing; the divisor's 0x was
+    // already introduced by the first remark. So this second coefficient beat
+    // lights the product row only (teacher, 2026-12-01) and, like the first,
+    // carries no label word — the sentence is the whole box.
+    { kind: "REMARK", label: "", note: "Add a 0 coefficient for missing power", at: [[2, 1, 1]], show: [] },
     { kind: "SUBTRACT", at: [[1, 0, 2], [2, null, null], [3, 0, 1]], show: [[3, 0, 1]] },
     { kind: "BRINGDOWN", tex: "+5", at: [[1, 3, 3], [3, 2, 2]], show: [[3, 2, 2]], seat: [1, 3, 3] },
     { kind: "DIVIDE", tex: "6x^{2}\\div 2x^{2}=3", at: [[3, 0, 0], [1, "div"], [0, 1, 1]], show: [[0, 1, 1]], point: [0, 1, 1] },
@@ -514,9 +518,12 @@ function buildOverlay(part, allInk) {
     if (m.kind === "REMARK") {
       /* A remark is a sentence about a missing power. It names it in the same
          box style as an operation, but it stands alone: nothing else is lit,
-         and it has no leader (the tinted term is the whole of its subject). */
+         and it has no leader (the tinted term is the whole of its subject).
+         `label` may be "" — the teacher wants the 0-coefficient remarks to
+         show only their sentence and the step counter, no label word. */
+      const cap = m.label !== undefined ? m.label : "REMARK";
       const box = el("div", "callout remark");
-      box.innerHTML = `<div class="cl-label"><span>REMARK</span>` +
+      box.innerHTML = `<div class="cl-label"><span${/[a-z]/.test(cap) ? ' class="mix"' : ""}>${esc(cap)}</span>` +
         `<span class="cl-step">${m.index + 1} / ${scheduled.length}</span></div>` +
         `<div class="cl-text">${esc(m.note)}</div>`;
       part.front.append(box);
@@ -863,6 +870,13 @@ function audit() {
       }
       out.push({
         part: part.key, move: i + 1, label: m.kind,
+        /* What the box actually shows above the sentence/arithmetic. "" when the
+           beat has no label word; "Rearrange" for an ordering remark. */
+        caption: m.label !== undefined ? m.label : (m.kind === "BRINGDOWN" ? "BRING DOWN" : m.kind),
+        // The specs it highlights, so the audit can say which rows/terms lit.
+        atSpecs: m.at,
+        atTexts: m.at.map((spec) => textFor(part, spec)),
+        note: m.note || "",
         start: Number(m.s.toFixed(2)), dur: m.dur,
         callout: m.kind === "REMARK" ? m.note : m.tex ? m.tex.replace(/[{}]/g, "").replace(/\\div/g, " ÷ ") : "—",
         points: targets.map((t) => `${t.spec[0]} ${t.text}`).join(" + "),
@@ -957,6 +971,12 @@ window.GUIDE = {
   inkRects: () => parts.map((p) => p.ink),
   labels: () => parts.map((p) => p.labelInk),
   leaders: () => [],
+  /* The region in page points, and the highest ink in the frame (frame pt).
+     The audit measures the teacher's clearance from these two: the first
+     highlight's tint overhangs the ink by 4 pt, so the visible top of the
+     animation is topInkPt - 4. */
+  region: { at: REGION_AT, pt: [REGION_PT.w, REGION_PT.h] },
+  topInkPt: () => Math.min(...parts.flatMap((p) => [...p.ink, p.labelInk]).filter(Boolean).map((r) => r.top)),
 };
 window.GUIDE.ready.then(() => {
   window.GUIDE.auditRows = audit();

@@ -350,16 +350,18 @@ scrubber — and a guide never adds widgets, captions, music or a caption strip.
   answer sheet sets them; "final solution 用 100% 字級，唔准縮".) Take the region from the **printed
   frame's interior** — measure the frame lines in the page image, and stop the region **below the
   printed question lines**: the frame's top belt is the question itself, so a panel that reaches it
-  hides the question the answer belongs to. sm05a p1: frame x 35.8–563.5, y 477.7–786.8; the question
-  belt runs to 515.9, so the region is `[36.5, 516.5, 563.0, 785.2]` = 526.5 × 268.7 pt at 1600 × 816 px
-  (0.07 % skew). Then: (a) left, (b) right, **one top line**, each label over its own division and each
+  hides the question the answer belongs to. **And the panel top must stay ≥ 8 pt under the question's
+  ink** (teacher, 2026-12-01: the first highlight was touching the question) — the gap is measured in
+  the page image, not guessed from the layout. sm05a p1: frame x 35.8–563.5, y 477.7–786.8; the
+  question belt's ink runs to y 515.0, so the region is `[36.5, 524.0, 563.0, 785.28]` = 526.5 ×
+  261.28 pt at 1600 × 794 px (0.01 % skew). Then: (a) left, (b) right, **one top line**, each label over its own division and each
   division followed by its own one-sentence conclusion, all at 12.5 px with the reader's own line boxes
   (`.ln` padding 0.06em / 0.5em, `.katex` 1.04em). A block is as wide as its widest line (usually the
   conclusion); centre the pair and let the gutter take the difference.
   sm05a p1 measured: (a) 237.8 pt, gutter 24, (b) 246.8, margins 8.95 each, heights 183.9 / 152.7 in a
-  268.7 pt region — 85 pt of white below for the callouts.
+  261.28 pt region — 77 pt of white below for the callouts.
 - **A stacked pair at 100 % does not fit, and this is arithmetic, not an opinion.** The two divisions
-  need 240.0 pt and the two conclusions 33.2 — 273.2 pt with no labels at all — against 268.7 pt of
+  need 240.0 pt and the two conclusions 33.2 — 273.2 pt with no labels at all — against 261.28 pt of
   answer space. Side by side needs only the taller of the two. Do not answer the shortfall with a
   smaller type: the 0.81 pull-back was rejected on 2026-11-27 after it shipped (`final frame 1:1`), so
   **there is no camera any more** — the stage is the frame, and the last frame is the typed answer.
@@ -368,8 +370,8 @@ scrubber — and a guide never adds widgets, captions, music or a caption strip.
   knows which part of its clip stays empty. It is the one part of a panel with `pointer-events: auto`;
   the pen still draws over the rest, and a stroke that starts on the strip seeks instead of inking
   (`input` is in the ink module's ignore list). A side-by-side answer has no empty corner, so sm05a p1
-  puts it in the white band under the working (left 386, top 247 of 526.5 × 268.7 — 1.2 % of the panel),
-  clear of both the conclusions and the callout band.
+  puts it in the white band under the working (left 386, top 239.6 of 526.5 × 261.28 — 1.2 % of the
+  panel), clear of both the conclusions and the callout band.
 - **Check it, then look at it:** `node tools/qa/guide_check.mjs <id> <q>` covers both deliveries.
   Inline: one media panel exactly on the region, the video's edges on the panel's, the video aspect
   within 0.3 % of the region's, **no printed page text under the panel** (the region stops below the
@@ -415,6 +417,12 @@ arithmetic, and the result landing**.
 - **Callout style:** a white panel with a blue border — the one-word label and `n / N` on its top
   line, then this question's arithmetic in KaTeX, 0.82× the working's type. MULTIPLY writes its factor
   on one line and the product under it, at the "="; DIVIDE and BRING DOWN are one line.
+- **Label words** (teacher, 2026-12-01): an **ordering** beat (the dividend/divisor re-sorted by
+  degree) is labelled `Rearrange`, shown as written rather than shouted. A **0-coefficient remark
+  carries no label word at all** — the sentence is the whole box, and only its `n / N` counter stays,
+  right-aligned on the same empty top line (box, position and counter untouched). Every other beat is
+  labelled with its operation. `guide_audit` reads the caption each box shows and fails a beat that
+  breaks this.
 - **Where a callout goes (teacher, 2026-11-27 — supersedes the fixed side column):** at the **lower
   left of the step it belongs to**. Its left edge sits on the left edge of the beat's **leftmost
   highlighted ink**, and its top sits **8 pt under the bottom of the beat's lowest row** — the rows the
@@ -428,9 +436,10 @@ arithmetic, and the result landing**.
 - **When the frame ends before the box does, the box goes 8 pt ABOVE the beat's lowest row** instead of
   below it (`flip` in the audit), which keeps the same 8 pt clearance and the same "never over its own
   step"; it then lies over finished rows, which is allowed. A frame that is exactly the working (sm05a
-  q2 is 150 pt for a 142.6 pt division) has no room under the last rows, and a box pushed back inside
+  q2 is 148.2 pt for a 142.6 pt division) has no room under the last rows, and a box pushed back inside
   the frame would sit in the step's own band — the flip is the honest alternative. Never solve this by
-  shrinking the frame's type or by moving the maths.
+  shrinking the frame's type or by moving the maths. A flipped box is rounded **down** to the pixel,
+  never up: above the step the rounding direction is reversed, or the 8 pt gap would be eaten.
 - **No leaders and no arrow heads.** The box is the whole pointer: DIVIDE, MULTIPLY, SUBTRACT and the
   remarks carry no line and no arrow. **BRING DOWN keeps its downward arrows** from the intact tail to
   the terms it lands on, and its box still has no leader.
@@ -453,7 +462,9 @@ arithmetic, and the result landing**.
   piece of ink in the frame (allowed; the area and the rows it touches are printed, so the teacher can
   see what each box lies over). It also fails if any leader is drawn, if an arrow appears on a beat
   that is not BRING DOWN, if a box leaves the frame, if a box had to be clamped, or if a beat is
-  outside 3.0 ± 0.15 s.
+  outside 3.0 ± 0.15 s. Since 2026-12-01 it also measures the **question clearance**: the panel top
+  *and* the highest tint (ink top − 4 pt) must both sit ≥ 8 pt under the question's ink bottom, read
+  from the page image at 3 px/pt (`QUESTION_INK_BOTTOM` in the audit).
 - **The ink model is half the job.** A KaTeX atom's box is the ~1.28 em line strut, not the glyph, so
   neighbouring rows' boxes overlap and no lane ever looks free: shrink each atom to its ink band
   (≈ 0.20 of the box off the top, 0.18 off the bottom) and take only the 1 px border of a
@@ -475,8 +486,8 @@ arithmetic, and the result landing**.
   columns' widths and heights, the gutter, the corner, the type size), every box's rect in page points
   and what it lies over, and counts the remarks separately. All 17 of sm05a p1's moves match; no box
   covers its own step (0 px² on every beat); no leader is drawn; the two bring-down arrows cross only
-  the subtraction rule. On sm05a p1 the one box that had to be clamped is (b) BRING DOWN, slid 46.7 pt
-  left to stay inside the frame.
+  the subtraction rule. On sm05a p1 two boxes are clamped: (b) BRING DOWN, slid 46.7 pt left to stay
+  inside the frame, and the (b) 0-coefficient remark, 3.4 pt left for the same edge.
 
 ### 10.2 A missing power written as 0 gets a remark
 
@@ -486,13 +497,16 @@ whose dividend or divisor carries a `0x` placeholder (sm05b Q11–Q13 and Practi
 
 - **Two remarks, same wording family** (teacher, 2026-11-27): one **before the division** ("Give each
   missing power a 0 coefficient"), lighting only the divisor's `0x`; and one **between the first
-  MULTIPLY and its SUBTRACT** ("Add a 0 coefficient for missing power"), lighting the product's `0x²`
-  **and** the divisor's `0x` it comes from. The second one used to carry a second clause ("— give each
+  MULTIPLY and its SUBTRACT** ("Add a 0 coefficient for missing power"), lighting **only the product
+  row's `0x²`** (teacher, 2026-12-01: by then the divisor's `0x` is already on the page, and that step
+  only refills the product). The second one used to carry a second clause ("— give each
   missing power a 0 coefficient"); the teacher trimmed it to the one sentence, so keep a remark to a
-  single clause that names what to do, not the general rule.
+  single clause that names what to do, not the general rule. Neither remark carries a label word —
+  the sentence is the whole box.
 - **A remark stands alone**: no other tint, callout, bracket or leader on screen while it speaks; it is
-  the only thing the frame says. Give it the same box as an operation (white, blue border) with the
-  label `REMARK` and its own `n / N`. It has **no leader** — its subject is the tinted term.
+  the only thing the frame says. Give it the same box as an operation (white, blue border) with its own
+  `n / N` and, only for an ordering remark, a label (`Rearrange`). It has **no leader** — its subject
+  is the tinted term.
 - **Hold it for the same 3 s beat** as an operation (3.0 ± 0.15 s), entry/exit inside the beat.
 - **Say what you lit.** Report the exact terms each remark highlights, so the teacher can trim one if
   the wording meant only the other.

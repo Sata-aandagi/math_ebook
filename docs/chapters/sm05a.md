@@ -98,7 +98,7 @@ None. This chapter is algebra only: no word problem has a phrase that maps to on
 Practice 1's answer **is** the clip. There are no typed answer boxes for p1 (`printed: true`, and its
 steps live in `export const P1_STEPS` rather than in `SOLUTIONS`, so no stale file can draw them), and
 `book.json` puts `media/guide-p1.mp4` on p1's answer space on page 2 —
-`[36.5, 516.5, 563.0, 785.2]`, 526.5 × 268.7 pt. The reader's controls are the panel's own round
+`[36.5, 524.0, 563.0, 785.28]`, 526.5 × 261.28 pt. The reader's controls are the panel's own round
 button on the region's top-right corner and a **scrubber** in the white band below the working; the
 panel takes no pointer events (a stroke across the scrubber seeks, anywhere else it inks), so the pen
 draws on the video (the ink canvases sit above the overlay). No dialog, no film button in a strip.
@@ -109,18 +109,19 @@ scrubber `5`, play button `6`) — a pale 3 px track had been invisible on the t
 
 | | |
 | --- | --- |
-| `books/sm05a/media/guide-p1.mp4` | 967 KB (989 980 B), H.264 high, yuv420p, **1600 × 816**, 30 fps, **2031 frames**, **67.70 s**, no audio |
-| `books/sm05a/media/guide-p1.jpg` | 22 KB (22 899 B), 1600 × 816 — frame 0, the plain sum of part (a) at 1:1 |
+| `books/sm05a/media/guide-p1.mp4` | 968 KB (991 126 B), H.264 high, yuv420p, **1600 × 794**, 30 fps, **2031 frames**, **67.70 s**, no audio |
+| `books/sm05a/media/guide-p1.jpg` | 22 KB (22 599 B), 1600 × 794 — frame 0, the plain sum of part (a) at 1:1 |
 | `books/sm05a/media/guide-p1.html` | the stage (≈45 KB); it imports p1's tex as `P1_STEPS` from `../solutions.js` |
-| `book.json` | `"media": [{ "page": 2, "region": [36.5, 516.5, 563, 785.2], "src": "media/guide-p1.mp4", "poster": "media/guide-p1.jpg", "title": "Play the solution of Practice 1", "scrub": { "left": 386, "width": 120, "top": 247, "height": 14 } }]` — no `guides` entry |
-| `layout.json` | p1's region is the same `[36.5, 516.5, 563, 785.2]`; its old `space` is gone (and from `extract.overrides`), so page 2 is the printed page |
+| `book.json` | `"media": [{ "page": 2, "region": [36.5, 524, 563, 785.28], "src": "media/guide-p1.mp4", "poster": "media/guide-p1.jpg", "title": "Play the solution of Practice 1", "scrub": { "left": 386, "width": 120, "top": 239.6, "height": 14 } }]` — no `guides` entry |
+| `layout.json` | p1's region is the same `[36.5, 524, 563, 785.28]` (also an `extract.overrides.p1.region`, so a re-extract keeps it); its old `space` is gone, so page 2 is the printed page |
 
-**The region is the printed frame's interior, minus the question belt.** Measured in `pages/p02.jpg`
-(3.00 px/pt): the frame's lines are x 35.8–563.5, y 477.7–786.8 pt, but the top 38 pt of that frame is
-the two printed questions — `(a)` at 483.9–497.9, `(b)` at 501.9–515.9 (ink to 514.7). So the panel
-starts **below the questions** (516.5) and stops just above the frame's bottom rule (785.2): 526.5 ×
-268.7 pt, which is 1600 × 816 px (1.9594 vs 1.9608, a 0.07 % skew — under one displayed pixel). A panel
-that took the whole frame instead would hide the questions the answer belongs to.
+**The region is the printed frame's interior, minus the question belt — and 8 pt more.** Measured in
+`pages/p02.jpg` (3.00 px/pt): the frame's lines are x 35.8–563.5, y 477.7–786.8 pt, but the top 38 pt
+of that frame is the two printed questions — `(a)` at 483.9–497.9, `(b)` at 501.9–515.9 (ink to
+**515.0**). The teacher wants the **panel itself** at least 8 pt under that ink (2026-12-01: the first
+highlight was touching the question), so the panel starts at **524.0** — 9.0 pt clear — and stops just
+above the frame's bottom rule (785.28): 526.5 × 261.28 pt, which is **1600 × 794 px** (0.01 % skew).
+A panel that took the whole frame instead would hide the questions the answer belongs to.
 
 **Both parts side by side, at 1:1** (teacher, 2026-11-27: "final solution 用 100% 字級，唔准縮";
 the 0.81 pull-back was rejected). (a) on the left and (b) on the right on **one top line**, each label
@@ -131,9 +132,9 @@ KaTeX 1.04em) at 3.0389 px per page point, so 12.5 pt of type is 38 px of the 16
 
 Measured at 12.5 px after `document.fonts.ready`: (a) **237.8 pt** wide, (b) **246.8**, a **24 pt**
 gutter, margins **8.95 pt** each, **9 pt** from the frame's top to the labels. Heights: (a) **183.9**,
-(b) **152.7** in 268.7 pt of region, so 85 pt of white is left below for the callouts. A stacked pair at
+(b) **152.7** in 261.28 pt of region, so 77 pt of white is left below for the callouts. A stacked pair at
 100 % could not fit: the two divisions need 240.0 pt and the two conclusions 33.2 — **273.2 pt with no
-labels at all** — inside 268.7 pt. Side by side needs only the taller of the two.
+labels at all** — inside 261.28 pt. Side by side needs only the taller of the two.
 
 Row-by-row against the reader's own typed box (the same tex in `engine/styles.css` `.abox` at `--k: 1`,
 rendered at 12.5 px): every one of (a)'s 8 rows and (b)'s 6 rows sits within **0.00 pt** of the reader's
@@ -159,18 +160,21 @@ demands zero. Every measured gap is **8.0–8.3 pt** (floor 8). **No leaders, no
 is the whole pointer. BRING DOWN keeps its two (one in (b)) downward arrows from the intact tail to
 the landing terms; its box has no leader either.
 One box had to be clamped: (b) BRING DOWN wanted its left edge on the `+5` at the far right, so it was
-slid **46.7 pt** left to stay inside the frame (type untouched). No other beat needed clamping, and no
-box leaves the frame.
+slid **46.7 pt** left to stay inside the frame (type untouched); the (b) 0-coefficient remark is slid
+**3.4 pt** left for the same right edge. No other beat needed clamping, and no box leaves the frame.
 
 **The zero coefficient** (teacher, 2026-11-27; a general rule, see
 [03-authoring-style.md](../03-authoring-style.md) §10.2). (b)'s key writes the missing x as `0x`.
 Two standalone remarks say so, each **3.0 s**, and during a remark nothing else on that part is lit:
 
 - `b1` **"Give each missing power a 0 coefficient"** — lights **the divisor's `0x`** only.
-- `b4` **"Add a 0 coefficient for missing power"** — lights **the product row's `0x²`** (of
-  `−8x³ + 0x² − 12x`) **and the divisor's `0x`** it comes from. This is the pair to trim if the
-  teacher meant only one of them. (The sentence used to carry a second clause; the teacher trimmed it
-  to this one sentence on 2026-11-27.)
+- `b4` **"Add a 0 coefficient for missing power"** — lights **only the product row's `0x²`** (of
+  `−8x³ + 0x² − 12x`), not the divisor's `0x` (teacher, 2026-12-01: by then the divisor's `0x` is
+  already on the page, and this step only refills the product). The sentence used to carry a second
+  clause; the teacher trimmed it to this one sentence on 2026-11-27.
+
+Neither remark shows a label word any more: the box is its sentence plus the `n / N` counter
+(teacher, 2026-12-01); the ordering beat of q2/q4, by contrast, is labelled `Rearrange`.
 
 **The 19 moves.** `lights` is what is tinted together in one beat; `writes` is the row the move
 produces. Every beat is 3.0 s.
@@ -187,10 +191,10 @@ produces. Every beat is 3.0 s.
 | a8 | DIVIDE | 3x ÷ x = 3 | 3x, x, 3 | quotient 3 |
 | a9 | MULTIPLY | 3(x−3) = 3x−9 | x−3, 3, the product row | 3x−9 |
 | a10 | SUBTRACT | — | 3x+28, 3x−9, 37 | 37 |
-| b1 | REMARK | "Give each missing power a 0 coefficient" | the divisor's `0x` | — |
+| b1 | (no label) | "Give each missing power a 0 coefficient" | the divisor's `0x` | — |
 | b2 | DIVIDE | −8x³ ÷ 2x² = −4x | −8x³, 2x², −4x | quotient −4x |
 | b3 | MULTIPLY | −4x(2x²+3) = −8x³−12x | 2x²+0x+3, −4x, the product row | −8x³+0x²−12x |
-| b4 | REMARK | "Add a 0 coefficient for missing power" | the product's `0x²` and the divisor's `0x` | — |
+| b4 | (no label) | "Add a 0 coefficient for missing power" | only the product's `0x²` | — |
 | b5 | SUBTRACT | — | −8x³+6x²+10x, −8x³+0x²−12x, 6x²+22x | 6x²+22x |
 | b6 | BRING DOWN | +5 | the dividend's +5 and its landing | 6x²+22x+5 |
 | b7 | DIVIDE | 6x² ÷ 2x² = 3 | 6x², 2x², 3 | quotient 3 |
@@ -218,7 +222,7 @@ blue 64.9, green 65.9, hold to **67.70 s** (2031 frames).
   `\phantom` atoms skipped by their transparent colour, a row split at `+`/`−`. A term is shown by
   fading its atoms where they already stand, so the division never moves.
 - **Callout geometry is measured, not drawn.** Per beat: box left = the beat's leftmost highlighted
-  ink, box top = the beat's lowest row's ink bottom + 4 pt, both slid back inside the frame if needed.
+  ink, box top = the beat's lowest row's ink bottom + 8 pt, both slid back inside the frame if needed.
   The audit reports the rect in page points, the overlap with the beat's own rows (0 px² required) and
   with everything else (allowed, area printed), plus the clamp shift. It also proves that `GUIDE` draws
   no leader at all and that arrows appear only on the two BRING DOWN beats.
@@ -228,27 +232,29 @@ blue 64.9, green 65.9, hold to **67.70 s** (2031 frames).
 - **The zero-padded product rows** of (b) are the key's own (`−8x³+0x²−12x`, `6x²+0x+9`); the callouts
   give the product itself and the audit compares them ignoring `+0x²`/`+0x` on either side.
 - **The scrubber** is a range input inside the panel, `pointer-events: auto`, at
-  `{left: 386, width: 120, top: 247, height: 14}` — the white band under the working, below the callout
+  `{left: 386, width: 120, top: 239.6, height: 14}` — the white band under the working, below the callout
   band (which ends at 251.7 pt on (a)) and clear of both conclusions. It covers **1.2 %** of the panel;
   the pen still draws on the rest, and `input` is already in the ink module's ignore list, so a stroke on
   it seeks and leaves no ink. `guide_check` proves both.
 - **Built with the HTML stage route** (no Manim in this starter): `node tools/render_guide.mjs sm05a p1
-  --scale 2` screenshots 2313 frames at 3200 × 1632 and ffmpeg downscales to 1600 × 816; the poster is
+  --scale 2` screenshots 2031 frames at 3200 × 1588 and ffmpeg downscales to 1600 × 794; the poster is
   frame 0 written from the same run. Rules for the next clip:
   [03-authoring-style.md](../03-authoring-style.md) §10–§10.2.
 - **Checked:** `node tools/qa/guide_audit.mjs sm05a p1` — 17/17 moves' results match the rows they
   write, both remarks light exactly their named terms and stand alone, **no box covers its own step
   (0 px² on every beat)**, **no leader is drawn**, no box leaves the frame, only BRING DOWN has arrows
-  and they cross no glyph (log: `reference/guides/audit-p1.txt`). `node tools/qa/guide_check.mjs sm05a p1` — **34 checks**: the panel
-  is exactly the region, starts below the printed question lines (516.5 vs 515.9), the page holds the
+  and they cross no glyph, captions follow the label rule, and the panel sits **9.00 pt** under the
+  question's ink (log: `reference/guides/audit-p1.txt`). `node tools/qa/guide_check.mjs sm05a p1` — **39 checks**: the panel
+  is exactly the region, starts below the printed question lines (524 vs 515.9) and **8.1 pt** under it,
+  the page holds the
   panel and **no answer elements at all** (`.media` 1, `.qa` 0, `.abox` 0, `.ln` 0), the video's edges
-  sit on the panel, aspect 1.9608 vs 1.9594, ▶ / ❚❚ / ↻ work, the scrubber is inside the panel, 1.2 %
+  sit on the panel, aspect 2.0151 vs 2.0151, ▶ / ❚❚ / ↻ work, the scrubber is inside the panel, 1.2 %
   of it, seeks on drag and on a pen stroke without drawing, the poster is pure white at the corner, and
   a pen stroke over the video is still there after a reload, above the video. `check_book.mjs sm05a
   --shots` — clean; `sm05b` — clean (2 pre-existing scroll warnings). Frames pulled back out of the MP4
   at a1/a2/a3/a4/a7, the two remarks, b3, both conclusions and the end are in
-  `reference/guide-stills/`; the page-2 proof (questions above, the whole answer box nothing but the
-  video's last frame) is `reference/guides/p2-answer-region.png`.
+  `reference/guide-stills/`; the page-2 proof (the printed questions above, the panel in the answer
+  box) is `reference/guides/sm05a-p1-inline-playing.png`.
 - **The leftover typed (b) answer the teacher saw** (`06-pb-leftover-old-solution.png`) came from a
   browser holding an older `solutions.js`: `printed: true` is only a flag, and `buildOverlay` draws a
   non-printed solution's boxes, so the old file still drew them under the clip. The flag is no longer
@@ -269,38 +275,42 @@ the beats: `media/guide-q2.html`, `media/guide-q4.html`.
 
 | | q2 | q4 |
 | --- | --- | --- |
-| region (page 3) | `[66, 257.2, 546, 407.2]` = **480 × 150 pt** | `[66, 615.2, 546, 782]` = **480 × 166.8 pt** |
-| clip | 1600 × 500, 1047 frames, **34.90 s**, 487 439 B | 1600 × 556, 957 frames, **31.90 s**, 418 797 B |
-| poster | 18 121 B | 19 714 B |
-| beats at 3.0 s | **10** (1 remark + 3 × DIVIDE/MULTIPLY/SUBTRACT) | **9** (3 remarks + 2 × DIVIDE/MULTIPLY/SUBTRACT) |
-| scrub | left 352, top 132 (120 × 14) | left 352, top 148 (120 × 14) |
+| region (page 3) | `[66, 260.2, 546, 408.4]` = **480 × 148.2 pt** | `[66, 620, 546, 782]` = **480 × 162 pt** |
+| clip | 1600 × 494, 1047 frames, **34.90 s**, 499 247 B | 1600 × 540, 957 frames, **31.90 s**, 406 576 B |
+| poster | 16 666 B | 18 327 B |
+| beats at 3.0 s | **10** (1 ordering remark + 3 × DIVIDE/MULTIPLY/SUBTRACT) | **9** (3 remarks + 2 × DIVIDE/MULTIPLY/SUBTRACT) |
+| scrub | left 352, top 130.2 (120 × 14) | left 352, top 143.2 (120 × 14) |
 
 **Both fit at 1:1, nothing scaled.** The frame is 1600 px for 480 pt, so the book's 12.5 pt type is
 41.67 px. Measured against the reader's own 12.5 px rendering of the same tex, **every row baseline is
 within 0.01 pt** — q2's 8 rows and q4's 6 rows — and the division blocks are 142.6 pt (q2) and 111.4 pt
 (q4) tall in both. The reader sets the answer block 22.2 pt in from the region's left edge with the
 conclusion beside it (x 240 for q2, 258 for q4), so the stage does the same: the last frame **is** the
-typed answer, and q2's 150 pt frame holds its 142.6 pt division with 7 pt to spare.
+typed answer, and q2's 148.2 pt frame holds its 142.6 pt division, with the working 4 pt down from the
+panel top so the first highlight's tint stays inside the frame.
 
-**Beats.** q2: `REMARK` "Order the terms of the dividend and divisor by decreasing degree." (lights the
-whole divisor and the whole dividend), then DIVIDE `12x³÷(−4x)=−3x²`, MULTIPLY `−3x²(−4x+1)=12x³−3x²`,
-SUBTRACT, DIVIDE `8x²÷(−4x)=−2x`, MULTIPLY `−2x(−4x+1)=8x²−2x`, SUBTRACT, DIVIDE `−4x÷(−4x)=1`,
-MULTIPLY `1(−4x+1)=−4x+1`, SUBTRACT → `6`. q4: `REMARK` "Order the terms of the dividend by decreasing
-degree." (whole dividend only), `REMARK` "Give each missing power a 0 coefficient" (the divisor's `0x`),
-DIVIDE `4x³÷4x²=x`, MULTIPLY `x(4x²+0x−3)=4x³+0x²−3x`, `REMARK` "Add a 0 coefficient for missing power"
-(the product's `0x²` and the divisor's `0x`), SUBTRACT, DIVIDE `8x²÷4x²=2`, MULTIPLY
-`2(4x²+0x−3)=8x²+0x−6`, SUBTRACT → `−x−1`. Then each part's own conclusion with its quotient in blue and
-its remainder in green.
+**Beats.** q2: `Rearrange` "Order the terms of the dividend and divisor by decreasing degree." (lights
+the whole divisor and the whole dividend), then DIVIDE `12x³÷(−4x)=−3x²`, MULTIPLY
+`−3x²(−4x+1)=12x³−3x²`, SUBTRACT, DIVIDE `8x²÷(−4x)=−2x`, MULTIPLY `−2x(−4x+1)=8x²−2x`, SUBTRACT,
+DIVIDE `−4x÷(−4x)=1`, MULTIPLY `1(−4x+1)=−4x+1`, SUBTRACT → `6`. q4: `Rearrange` "Order the terms of
+the dividend by decreasing degree." (whole dividend only), a **label-less** remark "Give each missing
+power a 0 coefficient" (the divisor's `0x`), DIVIDE `4x³÷4x²=x`, MULTIPLY
+`x(4x²+0x−3)=4x³+0x²−3x`, a **label-less** remark "Add a 0 coefficient for missing power" (only the
+product row's `0x²`), SUBTRACT, DIVIDE `8x²÷4x²=2`, MULTIPLY `2(4x²+0x−3)=8x²+0x−6`, SUBTRACT → `−x−1`.
+Then each part's own conclusion with its quotient in blue and its remainder in green.
 
 **Callouts.** Lower left of the step, 8 pt under its lowest row, no leaders and no arrows (neither
-question has a bring-down). `guide_audit` measures a gap of **7.95–8.27 pt** (q2) and **8.22–8.27 pt**
+question has a bring-down). `guide_audit` measures a gap of **8.04–8.17 pt** (q2) and **8.12–8.17 pt**
 (q4), **0 px² over the beat's own step on every one of the 19 beats**, and no box outside the frame.
 One box had to go **above** its row instead of below: q2's last MULTIPLY (row 6 sits at 107–119 pt of a
-150 pt frame, and a 44 pt box does not fit under it) — the flip keeps the same 8 pt clearance and still
-covers only finished rows (now a general rule in [03-authoring-style.md](../03-authoring-style.md) §10.1).
+148.2 pt frame, and a 44 pt box does not fit under it) — the flip keeps the same 8 pt clearance and
+still covers only finished rows (now a general rule in
+[03-authoring-style.md](../03-authoring-style.md) §10.1).
 
-**Nothing printed is covered.** q2's panel starts at 257.2, below the question line ending at 251.2;
-q4's at 615.2, below 609.2. Neither region contains printed text.
+**Nothing printed is covered — and the panel keeps 8 pt off the question.** q2's panel starts at
+**260.2**, 8.2 pt under the question's ink (which ends at 252.0), and its first highlight 9.15 pt under;
+q4's at **620**, 10.3 pt under 609.67, first highlight 13.2 pt under. Neither region contains printed
+text, and q2's panel still ends 7.9 pt above q3's question ink (416.33).
 
 ## Feedback log
 
@@ -325,8 +335,8 @@ q4's at 615.2, below 609.2. Neither region contains printed text.
 | 2026-11-27 | Two things: (a) 2 s per beat is too quick — put every beat back to **3.0 s**, animation inside the beat, and change the audit's window back; (b) the teacher met a **blank page** in Chrome on 8090 (toolbar fine, "Page 1", beige paper, no page image) — the engine needs insurance for the moment a release swaps the worker's cache | **(a) 3 s.** `BEAT = 3.0` for all 19 moves (entry 0.62 s, gone 2.82 s); `guide_audit`'s timing check is 3.0 ± 0.15 s again; clip **67.70 s / 2031 frames / 989 980 B**, poster 22 899 B; (a) 0 → 34.9 (ten beats 0.9–30.9, conclusion 31.4/32.1/33.1), (b) fades 35.0, beats 36.7–63.7, conclusion 64.2/64.9/65.9. **(b) Fallback.** Every versioned load now retries the plain url **once** and logs `[book] … retrying without ?v=`: `fetchWithFallback` (book.json, layout.json), `importWithFallback` (solutions.js, widgets.js, deck), `loadImage` (page images + thumbnails; `pageImage()` returns the plain path now) and `loadVideo` (clips, posters, the guide modal). A page image that fails on both urls puts **"page image failed — reload"** (`.bg-error`) in its sheet. `sw.js` `activate` deletes with `Promise.allSettled` (one rejected delete must not cancel the rest), and both fetch branches look **only in the current cache** instead of `caches.match()` (which walks every cache on the origin — a delete racing that lookup is how a loading image could be lost). `release_probe` gained two stages: 46 forced 500s on the `?v=` urls → **15/15 page images** appear from the plain urls and the fallback is logged; `p03.jpg` refused on **both** urls → exactly one visible note, 14/15 images. `check_book` now fails any sheet whose page image is blank (and any `.bg-error`). QA: `guide_audit` 17/17 + gap 8.01–8.29, `guide_check` 38/38, `check_book` sm05a --shots clean, sm05b clean (2 pre-existing warnings), `release_probe` 18/18; CACHE `ebooks-v72` |
 | 2026-11-27 | The teacher's screenshot proved his Chrome was still running an old `engine/media.js` / `styles.css`: the play button (page DOM, above the video) was there but the scrubber was missing completely. Engine files were never url-versioned — only the book's data — so the SW / HTTP cache could serve an old engine indefinitely | `sw.js`: every non-media request (HTML, JS, CSS, JSON) is fetched with **`cache: "no-store"`** and the worker's copy is only the offline fallback; the engine is not url-versioned because a module graph has too many imports to tag one by one. Untouched: `?v=` data urls, both stored keys, `allSettled` deletes, current-cache lookups, the loader fallback. A **10 px muted `#build`** beside "Page 2 / 15" shows the running release (`v73`; `v?` when `sw.js` is unreadable) — no button, no tooltip. `release_probe` gained a stage that poisons `media.js` and `styles.css` in the worker's cache and reloads: the network wins (1 scrubber, `display: block`, `z-index: 5`, build `v73`). `05-engine-notes.md` now records "play button but no scrubber" as the diagnostic signature of a new `book.json` under an old engine. QA: `release_probe` **22/22**, `guide_check` 38/38, `check_book` sm05a --shots clean, sm05b clean (2 warnings); CACHE `ebooks-v73` |
 | 2026-11-27 | On the live site a **first visit** broke playback: pressing play ran ~1.5 s, then `error`/`abort`/`emptied`/`loadstart`, the src fell back to the plain url and the clip restarted at 0 (`paused`). Visits 2 and 3 were fine. The worker's `install → skipWaiting → activate → clients.claim()` was taking over the page while the clip was playing | **(1) No `clients.claim()`.** The worker serves the next navigation instead of claiming an open page, so a first visit is answered by the network end to end (the data urls are versioned anyway). Cost: the cache fills from the second load, not the first. **(2) `loadVideo` keeps its place**: it remembers the position (`timeupdate`) and whether the viewer had asked for play; after a fallback it restores `currentTime` on `loadedmetadata` and resumes playback, and it logs every media error once — including "no MediaError", which is what an aborted request looks like. **(3) New probe stage**: a brand-new profile (separate browser, nothing installed) presses play and must be at `currentTime > 2`, `paused === false`, no `abort`, `?v=` url intact — measured **t=3.57 s, paused false, err 0, events ["playing"]**. `release_probe` now **25/25**; `guide_check` 38/38; `check_book` sm05a --shots clean, sm05b clean (2 warnings); CACHE `ebooks-v74` |
-
 | 2026-12-01 | Turn **q2** and **q4** into clips in the p1 style: the typed answer disappears (`printed: true`, `boxes: []`, tex in `Q2_STEPS`/`Q4_STEPS`), a reorder remark opens each one, q4 also gets the 0-coefficient remark pair, the conclusion sits beside the division as the reader sets it, poster = the first line, scrubber bottom-right | New shared stage `media/onediv.js` (the p1 device for a single division) + `guide-q2.html` / `guide-q4.html`. **1:1 holds**: 1600 px per 480 pt, 12.5 pt type = 41.67 px; against the reader's own 12.5 px tex every row baseline is within **0.01 pt** (q2 8 rows, q4 6 rows), block 142.6 / 111.4 pt, answer block at 22.2 pt with the conclusion at 240 / 258. q2: 10 beats, **34.90 s**, 1047 frames, 487 439 B, 1600 × 500. q4: 9 beats, **31.90 s**, 957 frames, 418 797 B, 1600 × 556. Callout gaps **7.95–8.27** / **8.22–8.27 pt**, own-step overlap **0 px²** on all 19 beats, no leaders/arrows; q2's last MULTIPLY box flips above its row (the 150 pt frame ends first) — new rule in §10.1. `media.js` names each panel `data-media` (page 3 holds two) and `guide_check` scopes itself to the question's own panel and to the page's grown-sheet shift. QA: `guide_audit` q2 9/9, q4 6/6, `guide_check` p1/q2/q4 all pass, `check_book` sm05a --shots clean, sm05b clean (2 warnings), `release_probe` 25/25 (incl. first-visit play); CACHE `ebooks-v75` |
+| 2026-12-01 | Four more notes: (1) the ordering beat's label is **`Rearrange`**, not `REMARK`; (2) every 0-coefficient step loses its **`REMARK` label word** (p1 b1/b4, q4 steps 2 and 5) — text, counter, box and position unchanged; (3) the **second** "add 0" remark lights only the **product row's `0x²`**, not the divisor's `0x`; (4) the whole animation must sit lower: the panel top and the first highlight at least **8 pt** under the printed question's ink | **Labels.** `guide-p1.html` and `onediv.js` now take a per-move `label` — `Rearrange` (shown as written, `.mix` drops the caps transform) and `""` (counter only, same box, same place) — and `guide_audit` reads the caption each box shows, failing a 0-coefficient beat that keeps a word or an ordering beat that is not `Rearrange`. **Highlight.** b4 and q4's step 5 now light `[[2,1,1]]` only; the first pair still lights the divisor's `0x`. **Clearance.** Question ink measured from the page images at 3 px/pt: p1 515.0, q2 252.0, q4 609.67 → regions p1 `[36.5, 524, 563, 785.28]` = 1600 × 794 (panel 9.00 pt, first highlight 17.80), q2 `[66, 260.2, 546, 408.4]` = 1600 × 494 (8.20 / 9.15), q4 `[66, 620, 546, 782]` = 1600 × 540 (10.33 / 13.20); `layout.json`, `book.json` **and** `extract.overrides` carry the same regions, and the scrub tops moved with the frames (p1 239.6, q2 130.2, q4 143.2). q2 could not grow: its panel bottom 408.4 is already 7.9 pt above q3's question ink (416.33), so its frame shrank to 148.2. `guide_audit` gained the label, second-0-coefficient and clearance checks; a **flipped** box now rounds down to the pixel (rounding up ate 0.3 pt of its 8 pt gap — q2's last MULTIPLY measured 7.74 before the fix, 8.00 after). `guide_check` gained "the panel starts at least 8 pt under the printed question" → **39 checks**. All three re-rendered: p1 **991 126 B** / poster 22 599 B, q2 **499 247 B** / 16 666 B, q4 **406 576 B** / 18 327 B, 19/10/9 beats at 3.0 s. QA: `guide_audit` p1 17/17, q2 9/9, q4 6/6; `guide_check` p1/q2/q4 39/39; `check_book` sm05a --shots clean, sm05b clean (2 warnings); `release_probe` 25/25; CACHE `ebooks-v76`. |
 
 ## Known warnings
 

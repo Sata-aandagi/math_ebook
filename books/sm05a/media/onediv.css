@@ -48,6 +48,8 @@ html, body { margin: 0; padding: 0; overflow: hidden; background: #ffffff; }
   font: 600 21px/1.05 system-ui, "Segoe UI", Arial, sans-serif;
   letter-spacing: 0.09em; text-transform: uppercase; color: var(--blue); margin: 0 0 5px;
 }
+/* A label given in mixed case ("Rearrange") is shown as written, not shouted. */
+.cl-label .mix { text-transform: none; letter-spacing: 0.06em; }
 .cl-step { font-weight: 600; letter-spacing: 0.03em; color: #7794c4; }
 .cl-math {
   font-family: "Times New Roman", Times, Tinos, "Liberation Serif", serif;

@@ -28,8 +28,6 @@ const step = (t, at, dur = 0.3) => ease(clamp01((t - at) / dur));
 const NEVER = Infinity;
 const ALWAYS = -1e7;
 
-/** Distance from the frame's top to the working's first line. */
-const TOP_PT = 0;
 /** The callout's top: 8 pt under the bottom of the beat's lowest row. */
 const CAL_GAP_PT = 8;
 const LEAD_IN = 0.9;
@@ -45,6 +43,10 @@ export function boot(spec) {
   const FPS = 30;
   const REGION_PT = { w: spec.region[0], h: spec.region[1] };
   const REGION_AT = spec.at;
+  /** Distance from the frame's top to the working's first line. Non-zero so the
+      first highlight's tint (4 pt of overhang) still starts inside the frame:
+      the panel itself must sit 8 pt under the question's ink. */
+  const TOP_PT = spec.topPt || 0;
   /** The reader sets the answer block this far in from the region's left edge. */
   const LEFT_PT = spec.leftPt || 0;
   /** Stage px per page point: the region is `w` pt wide and the clip `width` px. */
@@ -286,8 +288,12 @@ export function boot(spec) {
       });
 
       if (m.kind === "REMARK") {
+        /* The ordering beat is a remark with the label "Rearrange"; a
+           0-coefficient remark has no label word at all (teacher, 2026-12-01)
+           and keeps only its counter and its sentence. */
+        const cap = m.label !== undefined ? m.label : "REMARK";
         const box = el("div", "callout remark");
-        box.innerHTML = `<div class="cl-label"><span>REMARK</span>` +
+        box.innerHTML = `<div class="cl-label"><span${/[a-z]/.test(cap) ? ' class="mix"' : ""}>${esc(cap)}</span>` +
           `<span class="cl-step">${m.index + 1} / ${scheduled.length}</span></div>` +
           `<div class="cl-text">${esc(m.note)}</div>`;
         front.append(box);
@@ -352,7 +358,11 @@ export function boot(spec) {
         }
       }
       const left = Math.round(Math.max(4, Math.min(WIDTH - 4 - w, leftPt)));
-      const top = Math.max(4, Math.min(HEIGHT - 4 - h, Math.ceil(wantTop)));
+      /* Ceil keeps a box below its step at least 8 pt clear. A flipped box sits
+         ABOVE its step, so the same rounding would eat into that gap: floor it
+         instead, which can only push it further away. */
+      const rawTop = m.flip ? Math.floor(wantTop) : Math.ceil(wantTop);
+      const top = Math.max(4, Math.min(HEIGHT - 4 - h, rawTop));
       m.shift = { dx: Number((left - leftPt).toFixed(1)), dy: Number((top - wantTop).toFixed(1)) };
       Object.assign(m.box.style, { left: `${left}px`, top: `${top}px` });
       m.boxRect = { left, top, w, h, bottom: top + h, right: left + w };
@@ -542,6 +552,13 @@ export function boot(spec) {
       }
       out.push({
         part: spec.id, move: i + 1, label: m.kind,
+        /* What the box shows above the sentence: "" for a 0-coefficient remark,
+           "Rearrange" for the ordering beat. */
+        caption: m.label !== undefined ? m.label : m.kind,
+        // The specs it highlights, so the audit can say which terms lit.
+        atSpecs: m.at,
+        atTexts: m.at.map((spec) => textFor(spec)),
+        note: m.note || "",
         start: Number(m.s.toFixed(2)), dur: m.dur,
         callout: m.kind === "REMARK" ? m.note : m.tex ? m.tex.replace(/[{}]/g, "").replace(/\\div/g, " ÷ ") : "—",
         points: targets.map((t) => `${t.spec[0]} ${t.text}`).join(" + "),
@@ -618,6 +635,12 @@ export function boot(spec) {
     }),
     labels: () => [],
     leaders: () => [],
+    /* The region in page points, and the highest ink in the frame (frame pt).
+       The audit measures the teacher's clearance from these two: the first
+       highlight's tint overhangs the ink by 4 pt, so the visible top of the
+       animation is topInkPt - 4. */
+    region: { at: REGION_AT, pt: [REGION_PT.w, REGION_PT.h] },
+    topInkPt: () => Math.min(...part.ink.filter(Boolean).map((r) => r.top)),
   };
   window.GUIDE.ready.then(() => {
     window.GUIDE.auditRows = audit();

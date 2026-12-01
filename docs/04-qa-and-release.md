@@ -86,11 +86,17 @@ against the row it reveals, every beat's highlighted terms, the callout rectangl
 **area they cover of their own step (must be 0 px²)** and of everything else (reported), the **gap from
 a box's top to its step's ink (must be ≥ 8 pt)**, the leaders (none), whether an arrow appears on a beat
 that is not BRING DOWN, whether a box leaves the frame or had to be clamped, and each beat's duration
-(**3.0 ± 0.15 s**). Its output is the report to paste into `docs/chapters/<id>.md`.
+(**3.0 ± 0.15 s**). Since 2026-12-01 it also checks the **caption each box shows** — the ordering beat
+says `Rearrange`, a 0-coefficient remark carries no label word, every other beat is named after its
+operation — that the second 0-coefficient remark lights **only the product's `0x²`**, and the **question
+clearance**: the panel top and the highest tint must both sit ≥ 8 pt under the printed question's ink
+bottom (`QUESTION_INK_BOTTOM`, measured from `pages/pNN.jpg` at 3 px/pt). Its output is the report to
+paste into `docs/chapters/<id>.md`.
 
 `guide_check` opens the reader and checks the delivery: one panel exactly on the region, no typed
-answer behind it (`.qa` / `.abox` / `.ln` all 0), no page text under the panel, the panel top below
-the printed questions, play/pause/replay, aspect, ink above the panel and surviving a reload, and the
+answer behind it (`.qa` / `.abox` / `.ln` all 0), no page text under the panel, the panel top **at least
+8 pt** below the printed question (not merely below it), play/pause/replay, aspect, ink above the panel
+and surviving a reload, and the
 **scrubber**: it must be the panel's last child, paint above the video, and the check clips its pixels
 out of the rendered page and demands the track and the orange thumb colours — the same clip with the
 bar hidden is the control, so a merely present-but-invisible bar fails. It writes
