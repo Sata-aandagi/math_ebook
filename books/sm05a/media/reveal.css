@@ -64,23 +64,32 @@ html, body { margin: 0; padding: 0; overflow: hidden; background: #ffffff; }
 .note.remark .t { color: #5b3a00; }
 
 /* ---------- the thinking cloud ---------- */
-/* The silhouette is one SVG: seven circles over a flat-bottomed rounded base,
-   stroked once and then filled white so only the union's edge shows. */
+/* One closed path, the union of six big circles (teacher's reference,
+   2026-12-01). The path is drawn in design points and scaled into the bubble's
+   box, and the edge is a non-scaling stroke, so the edge stays ~1 page pixel at
+   every size. The text sits in its own clipped box: the bubble may paint half an
+   edge outside its box, the text may not. */
 .cloud {
   position: absolute;
   opacity: 0;
+}
+.cloud-clip {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
 }
 .cloud-shape {
   position: absolute;
   left: 0;
   top: 0;
+  overflow: visible;
 }
-/* One page pixel is PT frame pixels, so the edge is ~1 px on the page. The shape
-   is drawn half a stroke inside its box, so the whole line shows instead of the
-   clip taking half of it. */
-.cloud-shape g.edge { fill: none; stroke: #1a1a1a; stroke-width: 3.2; }
-.cloud-shape g.fill { fill: #ffffff; stroke: none; }
+.cloud-shape path {
+  fill: #ffffff;
+  stroke: #1a1a1a;
+  stroke-width: 3.2;
+  stroke-linejoin: round;
+}
 .cloud .cl {
   position: absolute;
   white-space: nowrap;

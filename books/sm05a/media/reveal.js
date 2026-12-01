@@ -304,6 +304,10 @@ export function boot(spec) {
     svg.setAttribute("class", "cloud-shape");
     node.append(svg);
     c.svg = svg;
+    /* The lines live in their own clipped box: the bubble may paint half an edge
+       outside its box, the text may not. */
+    const clip = el("div", "cloud-clip");
+    node.append(clip);
     c.lines = c.spec.lines.map((html) => {
       const line = el("div", "cl");
       line.innerHTML = html;
@@ -311,7 +315,7 @@ export function boot(spec) {
       line.style.height = `${CLOUD_LINE_PT * PT}px`;
       line.style.lineHeight = `${CLOUD_LINE_PT * PT}px`;
       line.style.left = `${CLOUD_PAD_X * PT}px`;
-      node.append(line);
+      clip.append(line);
       return line;
     });
     front.append(node);
@@ -323,37 +327,111 @@ export function boot(spec) {
     c.h1 = (CLOUD_PAD_T + CLOUD_LINE_PT + CLOUD_PAD_B) * PT;
     c.left = part.rows[0].ink.right + CLOUD_GAP_PT * PT;
     c.top = 2 * PT;
+    /* One closed path, drawn once in the design points and then scaled into the
+       bubble's current box (so the shrink is a transform, not a redraw). */
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", cloudPath());
+    path.setAttribute("vector-effect", "non-scaling-stroke");
+    c.group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    c.group.append(path);
+    svg.append(c.group);
+    c.path = path;
     Object.assign(node.style, { left: `${c.left}px`, top: `${c.top}px`, width: `${c.w3}px`, height: `${c.h3}px` });
-    c.svg.setAttribute("width", c.w3);
-    c.svg.setAttribute("height", c.h3);
-    c.svg.innerHTML = cloudShapes(c.w3, c.h3);
-    c.shownW = c.w3;
-    c.shownH = c.h3;
+    sizeCloud(c, c.w3, c.h3);
   }
 
-  /** A cloud silhouette: seven overlapping circles on top of a flat-bottomed
-      rounded base (teacher, 2026-12-01). Every shape is stroked first and filled
-      white afterwards, so only the union's outline keeps its line (the inner arcs
-      are painted over). The body is drawn half an edge inside its box, so the
-      outline shows at its full 3.2 px instead of half of it being clipped away. */
-  function cloudShapes(w, h) {
-    const n = 7;
-    const m = 1.6; /* half the 3.2 px edge */
-    const iw = w - 2 * m;
-    const ih = h - 2 * m;
-    const rr = ih * 0.3;
-    const cy = m + ih * 0.34;
-    const span = Math.max(1, iw - 2 * rr);
-    const circles = [];
-    for (let k = 0; k < n; k++) {
-      const r = rr * (k % 2 === 0 ? 1 : 0.78);
-      const x = m + rr + (span * k) / (n - 1);
-      circles.push(`<circle cx="${x.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}"/>`);
+  /** Put the bubble's path into a w × h box: the path is drawn in the design
+      points CLOUD_SPACE, so the box is a scale — the same cloud at every size. */
+  function sizeCloud(c, w, h) {
+    c.shownW = w;
+    c.shownH = h;
+    c.svg.setAttribute("width", w);
+    c.svg.setAttribute("height", h);
+    c.group.setAttribute("transform", `scale(${(w / CLOUD_SPACE[0]).toFixed(5)} ${(h / CLOUD_SPACE[1]).toFixed(5)})`);
+  }
+
+  /** The cloud, as points on one closed outline in a unit square (x right, y
+      down): four bumps over the top (the middle one biggest), a big arc down each
+      side and two shallow bumps under the bottom (teacher's reference,
+      2026-12-01). The curve through them is drawn by `cloudPath()`. */
+  const CLOUD_DESIGN = [
+    [0.000, 0.460], [0.028, 0.300], [0.075, 0.200], [0.130, 0.080],
+    [0.205, 0.190], [0.295, 0.035], [0.390, 0.165], [0.500, 0.000],
+    [0.615, 0.175], [0.720, 0.050], [0.800, 0.180], [0.900, 0.210],
+    [0.965, 0.280], [1.000, 0.425], [0.972, 0.610], [0.910, 0.790],
+    [0.790, 0.900], [0.630, 0.865], [0.470, 0.920], [0.320, 0.885],
+    [0.180, 0.905], [0.080, 0.855], [0.022, 0.730], [0.004, 0.590],
+  ];
+
+  /** The design box the outline is fitted to, in page points. */
+  const CLOUD_SPACE = [205, 80];
+
+  /** A closed smooth loop through `pts`, as cubic segments [p0, c1, c2, p1].
+      Centripetal Catmull-Rom (alpha = 0.5) and not the uniform one: where the
+      points are unevenly spaced — which a bumpy outline is — the uniform form
+      overshoots and can even loop back on itself. The control points on either
+      side of every join are collinear by construction, so the outline has no
+      corner anywhere (no cusp between the bumps). */
+  function cloudSegments(pts) {
+    const n = pts.length;
+    const t = [0];
+    for (let i = 1; i <= n + 2; i++) {
+      const a = pts[(i - 1) % n];
+      const b = pts[i % n];
+      t.push(t[i - 1] + Math.sqrt(Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), 1e-6)));
     }
-    const top = cy - ih * 0.1;
-    const rect = `<rect x="${m}" y="${top.toFixed(1)}" width="${iw.toFixed(1)}" height="${(h - m - top).toFixed(1)}" rx="${(ih * 0.22).toFixed(1)}"/>`;
-    const body = rect + circles.join("");
-    return `<g class="edge">${body}</g><g class="fill">${body}</g>`;
+    const segs = [];
+    for (let i = 0; i < n; i++) {
+      const p0 = pts[(i - 1 + n) % n];
+      const p1 = pts[i];
+      const p2 = pts[(i + 1) % n];
+      const p3 = pts[(i + 2) % n];
+      const k1 = (t[i + 2] - t[i + 1]) / (3 * (t[i + 2] - t[i]));
+      const k2 = (t[i + 2] - t[i + 1]) / (3 * (t[i + 3] - t[i + 1]));
+      segs.push([
+        p1,
+        [p1[0] + (p2[0] - p0[0]) * k1, p1[1] + (p2[1] - p0[1]) * k1],
+        [p2[0] - (p3[0] - p1[0]) * k2, p2[1] - (p3[1] - p1[1]) * k2],
+        p2,
+      ]);
+    }
+    return segs;
+  }
+
+  /** The loop as one closed `d` of cubic Béziers, mapped so its outline fills
+      CLOUD_SPACE exactly (the bbox of the curve, not of the points). */
+  function cloudPath() {
+    const segs = cloudSegments(CLOUD_DESIGN);
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    const at = (seg, s) => {
+      const u = 1 - s;
+      return [
+        u * u * u * seg[0][0] + 3 * u * u * s * seg[1][0] + 3 * u * s * s * seg[2][0] + s * s * s * seg[3][0],
+        u * u * u * seg[0][1] + 3 * u * u * s * seg[1][1] + 3 * u * s * s * seg[2][1] + s * s * s * seg[3][1],
+      ];
+    };
+    for (const seg of segs) {
+      for (let k = 0; k <= 24; k++) {
+        const [x, y] = at(seg, k / 24);
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x);
+        y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      }
+    }
+    const sx = CLOUD_SPACE[0] / (x1 - x0);
+    const sy = CLOUD_SPACE[1] / (y1 - y0);
+    const map = (p) => [(p[0] - x0) * sx, (p[1] - y0) * sy];
+    const f = (v) => v.toFixed(3);
+    const d = [];
+    segs.forEach((seg, i) => {
+      const a = map(seg[0]);
+      const c1 = map(seg[1]);
+      const c2 = map(seg[2]);
+      const b = map(seg[3]);
+      if (i === 0) d.push(`M${f(a[0])} ${f(a[1])}`);
+      d.push(`C${f(c1[0])} ${f(c1[1])} ${f(c2[0])} ${f(c2[1])} ${f(b[0])} ${f(b[1])}`);
+    });
+    d.push("Z");
+    return d.join(" ");
   }
 
   /* ------------------------------------------------------------------- render --- */
@@ -380,13 +458,7 @@ export function boot(spec) {
     const w = (1 - shrink) * c.w3 + shrink * c.w1;
     const h = (1 - shrink) * c.h3 + shrink * c.h1;
     Object.assign(c.node.style, { width: `${w}px`, height: `${h}px`, opacity: String(fadeIn) });
-    if (Math.abs(w - c.shownW) > 0.4 || Math.abs(h - c.shownH) > 0.4) {
-      c.shownW = w;
-      c.shownH = h;
-      c.svg.setAttribute("width", w);
-      c.svg.setAttribute("height", h);
-      c.svg.innerHTML = cloudShapes(w, h);
-    }
+    if (Math.abs(w - c.shownW) > 0.2 || Math.abs(h - c.shownH) > 0.2) sizeCloud(c, w, h);
     c.lines.forEach((line, k) => {
       const own = step(t, c.at[k], 0.3);
       const last = k === c.lines.length - 1;
@@ -487,6 +559,15 @@ export function boot(spec) {
       boxPt: { left: Number(part.cloud.left.toFixed(1)), top: Number(part.cloud.top.toFixed(1)) },
     } : null),
     durations: () => ({ beat: BEAT, total: Number(part.end.toFixed(2)) }),
+    /** The bubble's silhouette, for tools/qa/cloud_path_probe.mjs: the path in
+        design points plus the outline's own points. */
+    cloudShape: () => (part.cloud ? {
+      d: part.cloud.path.getAttribute("d"),
+      space: CLOUD_SPACE,
+      points: CLOUD_DESIGN,
+      boxPx: { w: Number(part.cloud.w3.toFixed(2)), h: Number(part.cloud.h3.toFixed(2)) },
+      shrunkPx: { w: Number(part.cloud.w1.toFixed(2)), h: Number(part.cloud.h1.toFixed(2)) },
+    } : null),
   };
   window.GUIDE.ready.then(() => {
     window.GUIDE.auditRows = audit();

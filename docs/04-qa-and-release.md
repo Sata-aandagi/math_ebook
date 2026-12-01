@@ -41,12 +41,24 @@ Exit code 0 means nothing blocks a release.
 The name a saved PDF gets is checked separately, without building one:
 
 ```powershell
-node pdf_name_probe.mjs     # "SM05-A-More-about-Polynomials-solutions.pdf", no "S5"
+node pdf_name_probe.mjs     # "S4-SM05-A-More-about-Polynomials-solutions.pdf"
 ```
 
-It reads `BOOK_FILE_NAME` through the reader for every book in `books/catalog.json`, applies the same slug
-the export uses, and fails if `engine/viewer/app.js` ever builds the name from `BOOK_NAME` again (which
-would put the form back into the file name).
+It reads `BOOK_NAME` through the reader for every book in `books/catalog.json`, applies the same slug the
+export uses, and fails if the name loses `book.json`'s `form` (the teacher's books are S4) or if
+`engine/viewer/app.js` stops building the name from `BOOK_NAME`.
+
+The thinking cloud's silhouette has its own check:
+
+```powershell
+node cloud_path_probe.mjs sm05a p3a
+```
+
+It parses the bubble's one path and, at every join, compares the incoming and outgoing tangents — a union
+of circles fails there, a smooth loop is ~0° (p3a 0.0125°, limit 1°). It then walks the path with the
+browser's own `getPointAtLength` every 0.35 pt and measures how much the direction changes per step (p3a
+worst 5.91°, limit 30°) — "fills the box" alone is not enough, because a cusped outline fills it too. It
+also measures the path's bbox against the 205 × 80 design box and the rendered ink against the box.
 
 For a book with scenario boards (`"infographics": true`):
 

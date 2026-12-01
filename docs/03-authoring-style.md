@@ -5,11 +5,11 @@ These rules make every book look and read like the teacher's own notes. Each one
 ## 1. Page and answer boxes
 
 - **Keep the original design.** The QUE page is the background, and nothing covers the printed question.
-- **The exported PDF's name carries the code and the title, never the form** (teacher, 2026-12-01): the
-  reader saves `SM05-A-More-about-Polynomials-solutions.pdf`, not `S5-SM05-…`. `BOOK_NAME` (form, code,
-  title) stays as the page title and the library's grouping by form; the export uses `BOOK_FILE_NAME`
-  (code + title) from `engine/book.js`. Check it without building a PDF:
-  `node tools/qa/pdf_name_probe.mjs`.
+- **The exported PDF is named from the reader's own title** (teacher, 2026-12-01): `book.json`'s `form`
+  is part of `BOOK_NAME`, so sm05a saves as `S4-SM05-A-More-about-Polynomials-solutions.pdf` and the
+  reader's title reads `S4 SM05 (A) …`; the library groups the shelf by that same `form`. Keep the two
+  in one string — do not strip the form from the file name. `node tools/qa/pdf_name_probe.mjs` prints both
+  books' names and fails if `engine/viewer/app.js` ever stops using `BOOK_NAME`.
 - **Answers sit inside the blank answer space**, in red-bordered boxes with a margin, laid out like the ANS key: side-by-side boxes where the key has them (parts (a), (b), (c), or MC working beside the options).
 - **Controls** (▸ next, » all, ◂ back, ↺ reset, graphic, link) sit in a slim column right of the boxes, with a progress count such as "3/8".
 - **Hidden steps** show as grey bars, and the next one is striped. Tapping a box reveals one step; tapping a bar reveals up to it.
@@ -568,14 +568,23 @@ is `books/sm05a/media/reveal.js` + `reveal.css`; a page is thin (`guide-p3a.html
   In with their beat and out before the next unless kept to the end. A note may cover finished rows but
   never the step it belongs to: the audit reports `own` in px² against the *visible rows* (not the line's
   whole box) and requires 0.
-- **The cloud** (p3a only, so far) is a **silhouette, not a rounded rectangle**: seven circles of
-  alternating size over a flat-bottomed rounded base, drawn as one SVG, stroked once and then filled
-  white so only the union's outline shows. The edge is **dark — `#1a1a1a`, ~3.2 stage px ≈ 1 page px** —
-  not the old pale grey, because on white paper it has to read as a drawn shape; the body is drawn half
-  a stroke inside its box so the frame's clip does not eat the line (a clipped 3.2 px edge showed as
-  ~1.5 px). **No dots and no tail** (teacher, 2026-12-01): the bubble itself is the whole pointer. It
-  takes its **full three-line size from the first line on** (the next lines fill the bubble; it never
-  grows), and shrinks once (1 s) to its last line, which stays to the end.
+- **The cloud** (p3a only, so far) is **one smooth closed Bézier loop** — not a union of circles, and not a
+  rounded rectangle. The teacher rejected the circle union (2026-12-01) because where two circles meet
+  there is always a cusp: three V's along the top and three under the bottom, so the bubble read as "a
+  string of circles". The outline is 24 points — four bumps over the top (the middle one biggest), a big
+  arc down each side, two shallow bumps under the bottom — joined as **centripetal** Catmull-Rom
+  (`alpha = 0.5`; the uniform form overshoots and can loop back where the points are unevenly spaced,
+  which a bumpy outline always is). Centripetal CR puts the two control points of every join on one line,
+  so the loop is tangent-continuous by construction: no corner anywhere. `cloudPath()` samples the loop
+  once, fits its bbox to `CLOUD_SPACE` (205 × 80) and emits one `M…C…Z`; the shrink is a `scale()` of that
+  same path (the same cloud at 106 × 48), the `#1a1a1a` edge is 3.2 stage px ≈ 1 page px held by
+  `vector-effect: non-scaling-stroke`, and the text sits in `.cloud-clip` so half an edge may paint
+  outside the bubble but no letter can. **No dots and no tail**: the bubble is the whole pointer. It takes
+  its full three-line size from the first line on (the next lines fill it; it never grows), then shrinks
+  once (1 s) to its last line and stays. The gate is `node tools/qa/cloud_path_probe.mjs sm05a`: the
+  tangent jump at every join (≤ 1°; p3a 0.0125°), the turning along the path every 0.35 pt (≤ 30°; p3a
+  worst 5.91°), the path's bbox against the box (gap 0.00 pt) and the rendered ink (687 × 270 px for a
+  683.7 × 266.7 px box). "It fills the box" alone is not enough — a cusped outline fills it too.
 - **A reveal beat is 2.0 s** (Chief, 2026-12-01), not the 3.0 s of a division callout: there is one new
   line to read per beat and nothing moves. The audit reads the constant from `GUIDE.beat`, so a page that
   changes it changes the band too.

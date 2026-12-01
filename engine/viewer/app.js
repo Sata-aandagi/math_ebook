@@ -1,4 +1,4 @@
-import { BOOK, BOOK_DIR, BOOK_FILE_NAME, BOOK_ID, BOOK_NAME, DATA_VERSION, STORAGE, SOLUTION_BY_ID, fetchWithFallback, loadImage, mountGraphic, pageImage } from "../book.js";
+import { BOOK, BOOK_DIR, BOOK_ID, BOOK_NAME, DATA_VERSION, STORAGE, SOLUTION_BY_ID, fetchWithFallback, loadImage, mountGraphic, pageImage } from "../book.js";
 import { createInk } from "../ink/ink.js";
 import { exportAnnotations, exportPdf } from "../export/export.js";
 import {
@@ -1177,7 +1177,7 @@ function bindChrome() {
       relayoutKeepingView();
     }
     try {
-      await exportPdf(sheets().filter((s) => !s.classList.contains("deck")), ink.toJSON(), `${BOOK_FILE_NAME.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "")}-solutions.pdf`);
+      await exportPdf(sheets().filter((s) => !s.classList.contains("deck")), ink.toJSON(), `${BOOK_NAME.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "")}-solutions.pdf`);
     } finally {
       btn.disabled = false;
       if (size !== 1) {
