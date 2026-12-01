@@ -549,15 +549,23 @@ is `books/sm05a/media/reveal.js` + `reveal.css`; a page is thin (`guide-p3a.html
 - **Do not cover the printed frame's rules.** A region taken from an answer *area* can end a few points
   below the box's own bottom line; an opaque video over it erases the middle of that rule. Stop the
   panel just above the rule (p3a: 0.3 pt above the line at 361.0) and say so in the report.
+- **Notes and cloud are set at the book's own 12.5 pt** (teacher, 2026-12-01) — the same as the working,
+  not in a smaller "callout" size. The boxes grow with the type; if one would then cover the step it
+  belongs to, report the geometry instead of shrinking the text.
 - **Notes sit right of the working** — in one column beside the rows (p3a: aligned with the thinking
-  cloud's left edge), except a note whose own group has a long "or" line: that one is **top-aligned with
-  its row** and pushed right of the group's widest ink (p3a: `solve quadratic equation` at 362.1 pt, clear
-  of the line that reaches 360.3). In with their beat and out before the next unless kept to the end. A
-  note may cover finished rows but never the step it belongs to: the audit reports `own` in px² and
-  requires 0.
-- **The cloud** (p3a only, so far): one line per beat, then a single 1 s shrink to its last line that
-  stays to the end; its three dots are the only pointer, and they must sit in the gap between the last
-  glyph of row 1 and the cloud's left edge — never on a glyph.
+  cloud's left edge), except a note whose own group has a long "or" line: that one starts at the first
+  visible row's ink + 8–12 pt and, when the box is taller than the gap under that row, rises just enough
+  to clear the next row's ink (p3a: `solve quadratic equation` at 243.9 / 137.1, 5.1 pt above the row's
+  top and 0.9 pt above the "or" line). The audit prints the shift. In with their beat and out before the
+  next unless kept to the end. A note may cover finished rows but never the step it belongs to: the audit
+  reports `own` in px² against the *visible rows* (not the line's whole box) and requires 0.
+- **The cloud** (p3a only, so far) is a **silhouette, not a rounded rectangle**: seven circles of
+  alternating size over a flat-bottomed rounded base, drawn as one SVG, stroked once and then filled
+  white so only the union's outline shows — a pale grey edge about one page pixel wide, since the paper
+  is beige and the panel white. It takes its **full three-line size from the first line on** (the next
+  lines fill the bubble; it never grows), and shrinks once (1 s) to its last line, which stays to the
+  end. Three dots trail from its lower-left corner **down and to the left**, the biggest nearest the
+  cloud, and scale with it; they must sit in empty paper (p3a: x ≥ 243, right of every row's ink).
 - **A reveal beat is 2.0 s** (Chief, 2026-12-01), not the 3.0 s of a division callout: there is one new
   line to read per beat and nothing moves. The audit reads the constant from `GUIDE.beat`, so a page that
   changes it changes the band too.

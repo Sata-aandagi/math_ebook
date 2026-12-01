@@ -29,12 +29,16 @@ const ALWAYS = -1e7;
 const SIDE_GAP_PT = 12;
 /** Clearing the widest ink of the working (the "or" row of the last group). */
 const CLEAR_GAP_PT = 10;
-/** Typography, in stage px: the frame is PT px per page point, so 10 pt of the
-    page is 10·PT px here. Every ink rect and every box below is in those px. */
-const NOTE_PX = 30;
-const CLOUD_PX = 33.33;
-const CLOUD_LINEH = 1.28;
-const CLOUD_PAD = 33.33;
+/** Typography. The notes and the cloud are set in the book's own 12.5 pt type
+    (teacher, 2026-12-01), the same as the working; these are page points, scaled
+    by PT like the working itself. */
+const TYPE_PT = 12.5;
+const CLOUD_LINE_PT = TYPE_PT * 1.28;
+const CLOUD_PAD_T = 20;
+const CLOUD_PAD_B = 12;
+const CLOUD_PAD_X = 10;
+/** The cloud's left edge: this far right of the first row's ink. */
+const CLOUD_GAP_PT = 16;
 
 export function boot(spec) {
   const WIDTH = spec.width;
@@ -108,17 +112,6 @@ export function boot(spec) {
   const rows = [...box.querySelectorAll(".ln")];
 
   /* ---------------------------------------------------------------- geometry --- */
-  function katexRows(ln) {
-    const lx = ln.querySelector(".lx");
-    if (!lx) return [];
-    const col = lx.querySelector(".mtable > .col-align-l");
-    if (!col) return [lx];
-    const vl = [...col.querySelectorAll(".vlist")]
-      .map((v) => [...v.children].filter((c) => c.querySelector(":scope > .pstrut")))
-      .reduce((a, b) => (b.length > a.length ? b : a), []);
-    return vl.length ? vl : [lx];
-  }
-
   /** A row's ink band: its line box without the padding .ln adds for the review
       underline (0.06em above, 0.5em below) and for the box's right edge. The
       layout box is what the reader itself measures against, so a note placed
@@ -135,12 +128,54 @@ export function boot(spec) {
     };
   }
 
+  /** The visual rows inside one line, from its visible atoms: the array's rows
+      share a y band, and KaTeX draws a phantom (and its \smash padding) with
+      visibility hidden, so it contributes nothing. Each band is trimmed to the
+      ink, because an atom's box carries the strut's padding. */
+  function inkBands(node) {
+    const hidden = (n, stop) => {
+      for (let p = n; p && p !== stop; p = p.parentElement) {
+        const cs = getComputedStyle(p);
+        if (cs.visibility === "hidden" || /rgba\(0, 0, 0, 0\)|transparent/.test(cs.color)) return true;
+      }
+      return false;
+    };
+    const isAtom = (n) => /^m(ord|bin|rel|open|close|op|inner|frac|sqrt|punct|delim)/.test(String(n.className || ""));
+    const textOf = (n) => n.textContent.replace(/[\s\u200b\u200c\u200d\ufeff]/g, "");
+    const rects = [];
+    for (const n of node.querySelectorAll("*")) {
+      if (!isAtom(n) || hidden(n, node)) continue;
+      if ([...n.querySelectorAll("*")].some((k) => isAtom(k) && !hidden(k, node) && textOf(k))) continue;
+      if (!textOf(n)) continue;
+      const r = n.getBoundingClientRect();
+      if (r.width < 0.2 || r.height < 0.2) continue;
+      rects.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+    }
+    const bands = [];
+    for (const r of rects) {
+      const hit = bands.find((b) => r.top < b.bottom - 2 && r.bottom > b.top + 2);
+      if (hit) {
+        hit.top = Math.min(hit.top, r.top);
+        hit.bottom = Math.max(hit.bottom, r.bottom);
+        hit.left = Math.min(hit.left, r.left);
+        hit.right = Math.max(hit.right, r.right);
+      } else {
+        bands.push({ ...r });
+      }
+    }
+    return bands.sort((a, b) => a.top - b.top).map((b) => {
+      const h = b.bottom - b.top;
+      return { top: b.top + h * 0.15, bottom: b.bottom - h * 0.12, left: b.left, right: b.right };
+    });
+  }
+
   const overlap = (a, b) => {
     if (!a || !b) return 0;
     const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
     const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
     return w > 0 && h > 0 ? w * h : 0;
   };
+  const hitsAny = (box, list) => list.some((r) => overlap(box, r) > 0);
 
   /* ------------------------------------------------------------------ layout --- */
   const part = { rows: [], beats: [], cloud: null, plan: [], end: 0 };
@@ -155,7 +190,7 @@ export function boot(spec) {
         i, ln,
         box: { top: r.top, bottom: r.bottom, left: r.left, right: r.right },
         ink: inkOf(ln),
-        subs: katexRows(ln).map((sub) => ({ el: sub, ink: inkOf(sub) })),
+        subs: inkBands(ln).map((ink) => ({ ink })),
       };
     });
     window.GUIDE.fit.left = Math.round(r0.left);
@@ -200,6 +235,7 @@ export function boot(spec) {
     const node = el("div", note.kind === "remark" ? "note remark" : "note");
     node.id = `note-${i}`;
     node.innerHTML = `<div class="t">${esc(note.text)}</div>`;
+    node.querySelector(".t").style.fontSize = `${TYPE_PT * PT}px`;
     if (note.maxW) node.querySelector(".t").style.maxWidth = `${note.maxW * PT}px`;
     front.append(node);
     return node;
@@ -218,13 +254,28 @@ export function boot(spec) {
       const w = b.node.offsetWidth;
       const h = b.node.offsetHeight;
       let left = note.left === "cloud" && part.cloud ? part.cloud.left : column;
-      /* "clear": right of the widest ink the beat itself puts down (3 pt clear),
-         so a note beside the last group can never touch its "or" line. */
-      if (note.left === "clear") left = Math.max(...b.rows.map((i) => part.rows[i].ink.right)) + 3 * PT;
+      /* "firstrow": right of the first visible row of the group it names (the
+         other rows' long tails are lower down and do not block it). */
+      if (note.left === "firstrow") {
+        const rowsInGroup = part.rows[anchor.row].subs;
+        left = (rowsInGroup.length ? rowsInGroup[0].ink.right : r.ink.right) + SIDE_GAP_PT * PT;
+      }
       let top;
       if (note.align === "center") top = (target.top + target.bottom) / 2 - h / 2;
-      else if (note.align === "rowtop") top = r.box.top;
-      else if (note.align === "below") top = (part.cloud ? part.cloud.top + 2 * CLOUD_PAD + part.cloud.lineH : target.bottom) + 8 * PT;
+      else if (note.align === "rowtop") {
+        /* Top of the row it names — and, if that would cross a lower row of the
+           same group (the last group's "or" line is 19 pt under its top), up just
+           enough to clear it. The audit prints the shift. */
+        top = r.box.top;
+        const guards = b.rows.flatMap((i) => part.rows[i].subs.map((s) => s.ink));
+        let up = 0;
+        while (up < 15 && hitsAny({ left, top, right: left + w, bottom: top + h + 0.5 * PT }, guards)) {
+          top -= 0.5 * PT;
+          up += 0.5;
+        }
+        b.topShift = Number(up.toFixed(1));
+      }
+      else if (note.align === "below") top = (part.cloud ? part.cloud.top + part.cloud.h1 : target.bottom) + 8 * PT;
       else if (note.align === "above") top = target.top - 8 * PT - h;
       else top = target.top - 2;
       if (left + w > WIDTH - 4) left = WIDTH - 4 - w;
@@ -243,24 +294,61 @@ export function boot(spec) {
     const node = el("div", "cloud");
     node.id = "cloud";
     c.node = node;
-    c.lineH = CLOUD_PX * CLOUD_LINEH;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "cloud-shape");
+    node.append(svg);
+    c.svg = svg;
     c.lines = c.spec.lines.map((html) => {
       const line = el("div", "cl");
       line.innerHTML = html;
-      line.style.left = `${CLOUD_PAD}px`;
+      line.style.fontSize = `${TYPE_PT * PT}px`;
+      line.style.height = `${CLOUD_LINE_PT * PT}px`;
+      line.style.lineHeight = `${CLOUD_LINE_PT * PT}px`;
+      line.style.left = `${CLOUD_PAD_X * PT}px`;
       node.append(line);
       return line;
     });
     front.append(node);
-    c.w = c.lines.map((line) => line.offsetWidth + 2 * CLOUD_PAD);
-    c.left = part.rows[0].ink.right + 26 * PT;
-    c.top = 2;
+    /* The bubble is drawn at its full three-line size from the first line on
+       (teacher, 2026-12-01) and only shrinks once, to this last line's size. */
+    c.w3 = Math.max(...c.lines.map((line) => line.offsetWidth)) + 2 * CLOUD_PAD_X * PT;
+    c.w1 = c.lines[c.lines.length - 1].offsetWidth + 2 * CLOUD_PAD_X * PT;
+    c.h3 = (CLOUD_PAD_T + c.lines.length * CLOUD_LINE_PT + CLOUD_PAD_B) * PT;
+    c.h1 = (CLOUD_PAD_T + CLOUD_LINE_PT + CLOUD_PAD_B) * PT;
+    c.left = part.rows[0].ink.right + CLOUD_GAP_PT * PT;
+    c.top = 2 * PT;
     c.dots = [0, 1, 2].map(() => {
       const d = el("div", "dot");
       front.append(d);
       return d;
     });
-    Object.assign(node.style, { left: `${c.left}px`, top: `${c.top}px` });
+    Object.assign(node.style, { left: `${c.left}px`, top: `${c.top}px`, width: `${c.w3}px`, height: `${c.h3}px` });
+    c.svg.setAttribute("width", c.w3);
+    c.svg.setAttribute("height", c.h3);
+    c.svg.innerHTML = cloudShapes(c.w3, c.h3);
+    c.shownW = c.w3;
+    c.shownH = c.h3;
+  }
+
+  /** A cloud silhouette: seven overlapping circles on top of a flat-bottomed
+      rounded base. Every shape is stroked first and filled white afterwards, so
+      only the union's outline keeps its line (the inner arcs are painted over).
+      Dropped shadow on the group makes it stand off the paper. */
+  function cloudShapes(w, h) {
+    const n = 7;
+    const rr = h * 0.3;
+    const cy = h * 0.34;
+    const span = Math.max(1, w - 2 * rr);
+    const circles = [];
+    for (let k = 0; k < n; k++) {
+      const r = rr * (k % 2 === 0 ? 1 : 0.78);
+      const x = rr + (span * k) / (n - 1);
+      circles.push(`<circle cx="${x.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}"/>`);
+    }
+    const top = cy - h * 0.1;
+    const rect = `<rect x="0" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${(h - top).toFixed(1)}" rx="${(h * 0.22).toFixed(1)}"/>`;
+    const body = rect + circles.join("");
+    return `<g class="edge">${body}</g><g class="fill">${body}</g>`;
   }
 
   /* ------------------------------------------------------------------- render --- */
@@ -284,29 +372,33 @@ export function boot(spec) {
     /* The lines it keeps fade out quickly inside the shrinking bubble, so no
        half-faded text is ever left outside its border. */
     const drop = 1 - step(t, c.shrinkAt, 0.4);
-    let shown = 0;
-    for (let k = 0; k < c.at.length; k++) shown += step(t, c.at[k], 0.3);
-    const n = Math.max(1, Math.min(c.at.length, shown));
-    const wFull = Math.max(...c.w.slice(0, Math.max(1, Math.ceil(n))));
-    const w = (1 - shrink) * wFull + shrink * c.w[c.w.length - 1];
-    const h = 2 * CLOUD_PAD + (1 - shrink) * n * c.lineH + shrink * c.lineH;
+    const w = (1 - shrink) * c.w3 + shrink * c.w1;
+    const h = (1 - shrink) * c.h3 + shrink * c.h1;
     Object.assign(c.node.style, { width: `${w}px`, height: `${h}px`, opacity: String(fadeIn) });
+    if (Math.abs(w - c.shownW) > 0.4 || Math.abs(h - c.shownH) > 0.4) {
+      c.shownW = w;
+      c.shownH = h;
+      c.svg.setAttribute("width", w);
+      c.svg.setAttribute("height", h);
+      c.svg.innerHTML = cloudShapes(w, h);
+    }
     c.lines.forEach((line, k) => {
       const own = step(t, c.at[k], 0.3);
       const last = k === c.lines.length - 1;
-      const lift = last ? shrink * (c.lines.length - 1) * c.lineH : 0;
+      const lift = last ? shrink * (c.lines.length - 1) * CLOUD_LINE_PT * PT : 0;
       line.style.opacity = String(own * (last ? 1 : drop));
-      line.style.top = `${CLOUD_PAD + k * c.lineH - lift}px`;
+      line.style.top = `${CLOUD_PAD_T * PT + k * CLOUD_LINE_PT * PT - lift}px`;
     });
-    /* Three dots march from the first row's ink to the cloud's left edge: the
-       cloud's tail, in the only gap the working leaves it. */
-    const ink = part.rows[0].ink;
-    const cy = (ink.top + ink.bottom) / 2;
+    /* Three dots fall away from the bubble's lower-left corner, the biggest
+       nearest it (teacher, 2026-12-01), and shrink with it. */
+    const s = 1 - 0.45 * shrink;
     c.dots.forEach((d, k) => {
-      const r = (2 + k * 1.2) * PT;
+      const r = (4.2 - 1.1 * k) * PT * s;
+      const cx = c.left - (5 + 6 * k) * PT * s;
+      const cy = c.top + h + (6 + 8 * k) * PT * s;
       Object.assign(d.style, {
         width: `${r * 2}px`, height: `${r * 2}px`,
-        left: `${ink.right + (4 + k * 7) * PT - r}px`, top: `${cy + (2 - k * 4) * PT - r}px`, opacity: String(fadeIn),
+        left: `${cx - r}px`, top: `${cy - r}px`, opacity: String(fadeIn),
       });
     });
   }
@@ -341,6 +433,7 @@ export function boot(spec) {
       row.rows = b.rows;
       row.ownPx = b.ownPx || 0;
       row.gapPt = b.gapPt;
+      row.topShift = b.topShift || 0;
       row.flip = false;
       row.overPx = b.overPx || 0;
       row.over = b.over || [];
@@ -364,9 +457,11 @@ export function boot(spec) {
     placeNotes();
     for (const b of part.beats) {
       const shown = part.rows.filter((r) => part.rowAt[r.i] <= b.start);
-      b.ownPx = Math.round(b.rows.reduce((n, i) => n + overlap(b.rect, part.rows[i].ink), 0));
+      /* Measured against the visible rows, not the line's whole box: a note may
+         sit beside the empty right part of a row and still cover nothing. */
+      b.ownPx = Math.round(b.rows.reduce((n, i) => n + part.rows[i].subs.reduce((m, s) => m + overlap(b.rect, s.ink), 0), 0));
       b.over = b.rect
-        ? shown.filter((r) => !b.rows.includes(r.i)).map((r) => ({ row: r.i, px: Math.round(overlap(b.rect, r.ink)) })).filter((c) => c.px > 0)
+        ? shown.filter((r) => !b.rows.includes(r.i)).map((r) => ({ row: r.i, px: Math.round(r.subs.reduce((m, s) => m + overlap(b.rect, s.ink), 0)) })).filter((c) => c.px > 0)
         : [];
       b.overPx = b.over.reduce((n, c) => n + c.px, 0);
     }
@@ -384,6 +479,8 @@ export function boot(spec) {
     fit: { scale: PT, left: 0 },
     columns: () => [{ leftPt: LEFT_PT, topPt: TOP_PT, widthPt: Number(part.boxPt.w.toFixed(2)), heightPt: Number(part.boxPt.h.toFixed(2)) }],
     inkRects: () => part.rows.map((r) => r.ink),
+    /** Every visible row inside every line, in stage px — what a note must clear. */
+    bands: () => part.rows.map((r) => r.subs.map((s) => s.ink)),
     baselines: () => part.rows.map((r) => ({ top: Number((r.box.top / PT).toFixed(2)), bottom: Number((r.box.bottom / PT).toFixed(2)) })),
     labels: () => [],
     leaders: () => [],
