@@ -76,8 +76,10 @@ html, body { margin: 0; padding: 0; overflow: hidden; background: #ffffff; }
   left: 0;
   top: 0;
 }
-/* One page pixel is PT frame pixels, so the edge is ~1 px on the page. */
-.cloud-shape g.edge { fill: none; stroke: #cfcbc2; stroke-width: 3.2; }
+/* One page pixel is PT frame pixels, so the edge is ~1 px on the page. The shape
+   is drawn half a stroke inside its box, so the whole line shows instead of the
+   clip taking half of it. */
+.cloud-shape g.edge { fill: none; stroke: #1a1a1a; stroke-width: 3.2; }
 .cloud-shape g.fill { fill: #ffffff; stroke: none; }
 .cloud .cl {
   position: absolute;
@@ -89,10 +91,3 @@ html, body { margin: 0; padding: 0; overflow: hidden; background: #ffffff; }
 }
 .cloud .bl { color: var(--blue); }
 .cloud .rd { color: var(--red); }
-.dot {
-  position: absolute;
-  border-radius: 50%;
-  background: #ffffff;
-  border: 3.2px solid #cfcbc2;
-  box-sizing: border-box;
-}

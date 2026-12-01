@@ -21,7 +21,9 @@
     (3+k)(k-4)+2k-78 = 0 … k²+k-90 = 0    + the remark "simplify"
     (k-9)(k+10) = 0 … k = 9, -10          + the note "solve quadratic equation", kept
   No leader and no arrow anywhere: the notes sit right of their own step, and the
-  three dots are the cloud's only pointer.
+  cloud itself is the only pointer to the thinking. The last note's middle sits on
+  the seam between "k²+k-90 = 0" and "(k-9)(k+10) = 0" (align "boundary"), right of
+  the first row of that group and clear of both rows' ink.
 -->
 <link rel="stylesheet" href="../../../vendor/katex/katex.min.css">
 <link rel="stylesheet" href="reveal.css">
@@ -63,7 +65,7 @@ boot({
     { rows: [1], note: { text: "It is also given that remainder = 0", kind: "note", anchor: { row: 1 }, align: "below", left: "cloud" } },
     { rows: [2] },
     { rows: [3], note: { text: "simplify", kind: "remark", anchor: { row: 3 }, align: "center" } },
-    { rows: [4], note: { text: "solve quadratic equation", kind: "note", anchor: { row: 4 }, align: "rowtop", left: "firstrow", keep: true } },
+    { rows: [4], note: { text: "solve quadratic equation", kind: "note", anchor: { row: 4 }, align: "boundary", left: "firstrow", keep: true } },
   ],
 });
 </script>

@@ -38,6 +38,16 @@ The script serves the site itself, and opens the book in Chrome emulating an iPa
 
 Exit code 0 means nothing blocks a release.
 
+The name a saved PDF gets is checked separately, without building one:
+
+```powershell
+node pdf_name_probe.mjs     # "SM05-A-More-about-Polynomials-solutions.pdf", no "S5"
+```
+
+It reads `BOOK_FILE_NAME` through the reader for every book in `books/catalog.json`, applies the same slug
+the export uses, and fails if `engine/viewer/app.js` ever builds the name from `BOOK_NAME` again (which
+would put the form back into the file name).
+
 For a book with scenario boards (`"infographics": true`):
 
 ```powershell

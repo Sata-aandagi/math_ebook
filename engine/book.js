@@ -177,6 +177,10 @@ export const STORAGE = BOOK.storage || BOOK_ID;
 /** Full display name, e.g. "S3 JM26 (B) Inequalities I". */
 export const BOOK_NAME = [BOOK.form, BOOK.code, BOOK.title].filter(Boolean).join(" ");
 
+/** What a saved file is called, e.g. "SM05 (A) More about Polynomials": the form
+    ("S5") stays in the library and the page title, but not in the file's name. */
+export const BOOK_FILE_NAME = [BOOK.code, BOOK.title].filter(Boolean).join(" ");
+
 const { SOLUTIONS } = await importWithFallback(new URL("solutions.js", moduleDir).href);
 export const SOLUTION_BY_ID = Object.fromEntries(SOLUTIONS.map((s) => [s.id, s]));
 

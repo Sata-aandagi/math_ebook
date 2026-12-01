@@ -5,6 +5,11 @@ These rules make every book look and read like the teacher's own notes. Each one
 ## 1. Page and answer boxes
 
 - **Keep the original design.** The QUE page is the background, and nothing covers the printed question.
+- **The exported PDF's name carries the code and the title, never the form** (teacher, 2026-12-01): the
+  reader saves `SM05-A-More-about-Polynomials-solutions.pdf`, not `S5-SM05-…`. `BOOK_NAME` (form, code,
+  title) stays as the page title and the library's grouping by form; the export uses `BOOK_FILE_NAME`
+  (code + title) from `engine/book.js`. Check it without building a PDF:
+  `node tools/qa/pdf_name_probe.mjs`.
 - **Answers sit inside the blank answer space**, in red-bordered boxes with a margin, laid out like the ANS key: side-by-side boxes where the key has them (parts (a), (b), (c), or MC working beside the options).
 - **Controls** (▸ next, » all, ◂ back, ↺ reset, graphic, link) sit in a slim column right of the boxes, with a progress count such as "3/8".
 - **Hidden steps** show as grey bars, and the next one is striped. Tapping a box reveals one step; tapping a bar reveals up to it.
@@ -554,18 +559,23 @@ is `books/sm05a/media/reveal.js` + `reveal.css`; a page is thin (`guide-p3a.html
   belongs to, report the geometry instead of shrinking the text.
 - **Notes sit right of the working** — in one column beside the rows (p3a: aligned with the thinking
   cloud's left edge), except a note whose own group has a long "or" line: that one starts at the first
-  visible row's ink + 8–12 pt and, when the box is taller than the gap under that row, rises just enough
-  to clear the next row's ink (p3a: `solve quadratic equation` at 243.9 / 137.1, 5.1 pt above the row's
-  top and 0.9 pt above the "or" line). The audit prints the shift. In with their beat and out before the
-  next unless kept to the end. A note may cover finished rows but never the step it belongs to: the audit
-  reports `own` in px² against the *visible rows* (not the line's whole box) and requires 0.
+  visible row's ink + 8–12 pt. Vertically it either takes that row's top (`rowtop`, rising just enough to
+  clear the next row's ink when the box is taller than the row) or, when it is taller still, puts its
+  **middle on the seam** between that row and the group above it (`boundary`) so it labels both lines and
+  touches neither (teacher, 2026-12-01: p3a's `solve quadratic equation`, 21.9 pt tall against a 17.9 pt
+  row, sits at 243.9 with its top 131.1, its middle on the 142.2 seam, its bottom 153.0, 12 pt right of
+  the row's ink 231.9 and 6.9 pt above the "or" line's ink 159.9). The audit prints the rect and the gap.
+  In with their beat and out before the next unless kept to the end. A note may cover finished rows but
+  never the step it belongs to: the audit reports `own` in px² against the *visible rows* (not the line's
+  whole box) and requires 0.
 - **The cloud** (p3a only, so far) is a **silhouette, not a rounded rectangle**: seven circles of
   alternating size over a flat-bottomed rounded base, drawn as one SVG, stroked once and then filled
-  white so only the union's outline shows — a pale grey edge about one page pixel wide, since the paper
-  is beige and the panel white. It takes its **full three-line size from the first line on** (the next
-  lines fill the bubble; it never grows), and shrinks once (1 s) to its last line, which stays to the
-  end. Three dots trail from its lower-left corner **down and to the left**, the biggest nearest the
-  cloud, and scale with it; they must sit in empty paper (p3a: x ≥ 243, right of every row's ink).
+  white so only the union's outline shows. The edge is **dark — `#1a1a1a`, ~3.2 stage px ≈ 1 page px** —
+  not the old pale grey, because on white paper it has to read as a drawn shape; the body is drawn half
+  a stroke inside its box so the frame's clip does not eat the line (a clipped 3.2 px edge showed as
+  ~1.5 px). **No dots and no tail** (teacher, 2026-12-01): the bubble itself is the whole pointer. It
+  takes its **full three-line size from the first line on** (the next lines fill the bubble; it never
+  grows), and shrinks once (1 s) to its last line, which stays to the end.
 - **A reveal beat is 2.0 s** (Chief, 2026-12-01), not the 3.0 s of a division callout: there is one new
   line to read per beat and nothing moves. The audit reads the constant from `GUIDE.beat`, so a page that
   changes it changes the band too.

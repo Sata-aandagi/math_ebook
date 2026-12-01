@@ -15,7 +15,7 @@
  * stays to the end.
  *
  * Nothing here draws a leader: the notes sit right of their own step and clear of
- * its ink, and the cloud's dots are the only pointer.
+ * its ink, and the thinking cloud is the only pointer to the turn of thought.
  */
 const K = () => window.katex;
 
@@ -262,6 +262,12 @@ export function boot(spec) {
       }
       let top;
       if (note.align === "center") top = (target.top + target.bottom) / 2 - h / 2;
+      else if (note.align === "boundary") {
+        /* The box's middle on the top edge of the row it names — the seam between
+           that row and the group above it — so it reads as labelling both lines
+           without touching either one's ink (teacher, 2026-12-01). */
+        top = r.box.top - h / 2;
+      }
       else if (note.align === "rowtop") {
         /* Top of the row it names — and, if that would cross a lower row of the
            same group (the last group's "or" line is 19 pt under its top), up just
@@ -317,11 +323,6 @@ export function boot(spec) {
     c.h1 = (CLOUD_PAD_T + CLOUD_LINE_PT + CLOUD_PAD_B) * PT;
     c.left = part.rows[0].ink.right + CLOUD_GAP_PT * PT;
     c.top = 2 * PT;
-    c.dots = [0, 1, 2].map(() => {
-      const d = el("div", "dot");
-      front.append(d);
-      return d;
-    });
     Object.assign(node.style, { left: `${c.left}px`, top: `${c.top}px`, width: `${c.w3}px`, height: `${c.h3}px` });
     c.svg.setAttribute("width", c.w3);
     c.svg.setAttribute("height", c.h3);
@@ -331,22 +332,26 @@ export function boot(spec) {
   }
 
   /** A cloud silhouette: seven overlapping circles on top of a flat-bottomed
-      rounded base. Every shape is stroked first and filled white afterwards, so
-      only the union's outline keeps its line (the inner arcs are painted over).
-      Dropped shadow on the group makes it stand off the paper. */
+      rounded base (teacher, 2026-12-01). Every shape is stroked first and filled
+      white afterwards, so only the union's outline keeps its line (the inner arcs
+      are painted over). The body is drawn half an edge inside its box, so the
+      outline shows at its full 3.2 px instead of half of it being clipped away. */
   function cloudShapes(w, h) {
     const n = 7;
-    const rr = h * 0.3;
-    const cy = h * 0.34;
-    const span = Math.max(1, w - 2 * rr);
+    const m = 1.6; /* half the 3.2 px edge */
+    const iw = w - 2 * m;
+    const ih = h - 2 * m;
+    const rr = ih * 0.3;
+    const cy = m + ih * 0.34;
+    const span = Math.max(1, iw - 2 * rr);
     const circles = [];
     for (let k = 0; k < n; k++) {
       const r = rr * (k % 2 === 0 ? 1 : 0.78);
-      const x = rr + (span * k) / (n - 1);
+      const x = m + rr + (span * k) / (n - 1);
       circles.push(`<circle cx="${x.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}"/>`);
     }
-    const top = cy - h * 0.1;
-    const rect = `<rect x="0" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${(h - top).toFixed(1)}" rx="${(h * 0.22).toFixed(1)}"/>`;
+    const top = cy - ih * 0.1;
+    const rect = `<rect x="${m}" y="${top.toFixed(1)}" width="${iw.toFixed(1)}" height="${(h - m - top).toFixed(1)}" rx="${(ih * 0.22).toFixed(1)}"/>`;
     const body = rect + circles.join("");
     return `<g class="edge">${body}</g><g class="fill">${body}</g>`;
   }
@@ -388,18 +393,6 @@ export function boot(spec) {
       const lift = last ? shrink * (c.lines.length - 1) * CLOUD_LINE_PT * PT : 0;
       line.style.opacity = String(own * (last ? 1 : drop));
       line.style.top = `${CLOUD_PAD_T * PT + k * CLOUD_LINE_PT * PT - lift}px`;
-    });
-    /* Three dots fall away from the bubble's lower-left corner, the biggest
-       nearest it (teacher, 2026-12-01), and shrink with it. */
-    const s = 1 - 0.45 * shrink;
-    c.dots.forEach((d, k) => {
-      const r = (4.2 - 1.1 * k) * PT * s;
-      const cx = c.left - (5 + 6 * k) * PT * s;
-      const cy = c.top + h + (6 + 8 * k) * PT * s;
-      Object.assign(d.style, {
-        width: `${r * 2}px`, height: `${r * 2}px`,
-        left: `${cx - r}px`, top: `${cy - r}px`, opacity: String(fadeIn),
-      });
     });
   }
 
