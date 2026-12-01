@@ -259,6 +259,49 @@ blue 64.9, green 65.9, hold to **67.70 s** (2031 frames).
   the blank answer space for p1 — the answer is screen-only by design. Reverting is the `printed: true`
   line (and p1's steps back into `SOLUTIONS`), the `media` entry and p1's `space`.
 
+## Solution guides (Q2 and Q4)
+
+Q2's and Q4's answers are clips too — `printed: true`, `boxes: []`, and their tex lives in
+`Q2_STEPS` / `Q4_STEPS` (outside `SOLUTIONS`, like `P1_STEPS`, so no stale file can draw them). Both
+use one stage module, `media/onediv.js` (the p1 device for a single division: the same tints, red-minus
+bracket, remark boxes, callout rules and audit), with a thin page per question telling it the region and
+the beats: `media/guide-q2.html`, `media/guide-q4.html`.
+
+| | q2 | q4 |
+| --- | --- | --- |
+| region (page 3) | `[66, 257.2, 546, 407.2]` = **480 × 150 pt** | `[66, 615.2, 546, 782]` = **480 × 166.8 pt** |
+| clip | 1600 × 500, 1047 frames, **34.90 s**, 487 439 B | 1600 × 556, 957 frames, **31.90 s**, 418 797 B |
+| poster | 18 121 B | 19 714 B |
+| beats at 3.0 s | **10** (1 remark + 3 × DIVIDE/MULTIPLY/SUBTRACT) | **9** (3 remarks + 2 × DIVIDE/MULTIPLY/SUBTRACT) |
+| scrub | left 352, top 132 (120 × 14) | left 352, top 148 (120 × 14) |
+
+**Both fit at 1:1, nothing scaled.** The frame is 1600 px for 480 pt, so the book's 12.5 pt type is
+41.67 px. Measured against the reader's own 12.5 px rendering of the same tex, **every row baseline is
+within 0.01 pt** — q2's 8 rows and q4's 6 rows — and the division blocks are 142.6 pt (q2) and 111.4 pt
+(q4) tall in both. The reader sets the answer block 22.2 pt in from the region's left edge with the
+conclusion beside it (x 240 for q2, 258 for q4), so the stage does the same: the last frame **is** the
+typed answer, and q2's 150 pt frame holds its 142.6 pt division with 7 pt to spare.
+
+**Beats.** q2: `REMARK` "Order the terms of the dividend and divisor by decreasing degree." (lights the
+whole divisor and the whole dividend), then DIVIDE `12x³÷(−4x)=−3x²`, MULTIPLY `−3x²(−4x+1)=12x³−3x²`,
+SUBTRACT, DIVIDE `8x²÷(−4x)=−2x`, MULTIPLY `−2x(−4x+1)=8x²−2x`, SUBTRACT, DIVIDE `−4x÷(−4x)=1`,
+MULTIPLY `1(−4x+1)=−4x+1`, SUBTRACT → `6`. q4: `REMARK` "Order the terms of the dividend by decreasing
+degree." (whole dividend only), `REMARK` "Give each missing power a 0 coefficient" (the divisor's `0x`),
+DIVIDE `4x³÷4x²=x`, MULTIPLY `x(4x²+0x−3)=4x³+0x²−3x`, `REMARK` "Add a 0 coefficient for missing power"
+(the product's `0x²` and the divisor's `0x`), SUBTRACT, DIVIDE `8x²÷4x²=2`, MULTIPLY
+`2(4x²+0x−3)=8x²+0x−6`, SUBTRACT → `−x−1`. Then each part's own conclusion with its quotient in blue and
+its remainder in green.
+
+**Callouts.** Lower left of the step, 8 pt under its lowest row, no leaders and no arrows (neither
+question has a bring-down). `guide_audit` measures a gap of **7.95–8.27 pt** (q2) and **8.22–8.27 pt**
+(q4), **0 px² over the beat's own step on every one of the 19 beats**, and no box outside the frame.
+One box had to go **above** its row instead of below: q2's last MULTIPLY (row 6 sits at 107–119 pt of a
+150 pt frame, and a 44 pt box does not fit under it) — the flip keeps the same 8 pt clearance and still
+covers only finished rows (now a general rule in [03-authoring-style.md](../03-authoring-style.md) §10.1).
+
+**Nothing printed is covered.** q2's panel starts at 257.2, below the question line ending at 251.2;
+q4's at 615.2, below 609.2. Neither region contains printed text.
+
 ## Feedback log
 
 | Date | Request | What changed |
@@ -282,6 +325,8 @@ blue 64.9, green 65.9, hold to **67.70 s** (2031 frames).
 | 2026-11-27 | Two things: (a) 2 s per beat is too quick — put every beat back to **3.0 s**, animation inside the beat, and change the audit's window back; (b) the teacher met a **blank page** in Chrome on 8090 (toolbar fine, "Page 1", beige paper, no page image) — the engine needs insurance for the moment a release swaps the worker's cache | **(a) 3 s.** `BEAT = 3.0` for all 19 moves (entry 0.62 s, gone 2.82 s); `guide_audit`'s timing check is 3.0 ± 0.15 s again; clip **67.70 s / 2031 frames / 989 980 B**, poster 22 899 B; (a) 0 → 34.9 (ten beats 0.9–30.9, conclusion 31.4/32.1/33.1), (b) fades 35.0, beats 36.7–63.7, conclusion 64.2/64.9/65.9. **(b) Fallback.** Every versioned load now retries the plain url **once** and logs `[book] … retrying without ?v=`: `fetchWithFallback` (book.json, layout.json), `importWithFallback` (solutions.js, widgets.js, deck), `loadImage` (page images + thumbnails; `pageImage()` returns the plain path now) and `loadVideo` (clips, posters, the guide modal). A page image that fails on both urls puts **"page image failed — reload"** (`.bg-error`) in its sheet. `sw.js` `activate` deletes with `Promise.allSettled` (one rejected delete must not cancel the rest), and both fetch branches look **only in the current cache** instead of `caches.match()` (which walks every cache on the origin — a delete racing that lookup is how a loading image could be lost). `release_probe` gained two stages: 46 forced 500s on the `?v=` urls → **15/15 page images** appear from the plain urls and the fallback is logged; `p03.jpg` refused on **both** urls → exactly one visible note, 14/15 images. `check_book` now fails any sheet whose page image is blank (and any `.bg-error`). QA: `guide_audit` 17/17 + gap 8.01–8.29, `guide_check` 38/38, `check_book` sm05a --shots clean, sm05b clean (2 pre-existing warnings), `release_probe` 18/18; CACHE `ebooks-v72` |
 | 2026-11-27 | The teacher's screenshot proved his Chrome was still running an old `engine/media.js` / `styles.css`: the play button (page DOM, above the video) was there but the scrubber was missing completely. Engine files were never url-versioned — only the book's data — so the SW / HTTP cache could serve an old engine indefinitely | `sw.js`: every non-media request (HTML, JS, CSS, JSON) is fetched with **`cache: "no-store"`** and the worker's copy is only the offline fallback; the engine is not url-versioned because a module graph has too many imports to tag one by one. Untouched: `?v=` data urls, both stored keys, `allSettled` deletes, current-cache lookups, the loader fallback. A **10 px muted `#build`** beside "Page 2 / 15" shows the running release (`v73`; `v?` when `sw.js` is unreadable) — no button, no tooltip. `release_probe` gained a stage that poisons `media.js` and `styles.css` in the worker's cache and reloads: the network wins (1 scrubber, `display: block`, `z-index: 5`, build `v73`). `05-engine-notes.md` now records "play button but no scrubber" as the diagnostic signature of a new `book.json` under an old engine. QA: `release_probe` **22/22**, `guide_check` 38/38, `check_book` sm05a --shots clean, sm05b clean (2 warnings); CACHE `ebooks-v73` |
 | 2026-11-27 | On the live site a **first visit** broke playback: pressing play ran ~1.5 s, then `error`/`abort`/`emptied`/`loadstart`, the src fell back to the plain url and the clip restarted at 0 (`paused`). Visits 2 and 3 were fine. The worker's `install → skipWaiting → activate → clients.claim()` was taking over the page while the clip was playing | **(1) No `clients.claim()`.** The worker serves the next navigation instead of claiming an open page, so a first visit is answered by the network end to end (the data urls are versioned anyway). Cost: the cache fills from the second load, not the first. **(2) `loadVideo` keeps its place**: it remembers the position (`timeupdate`) and whether the viewer had asked for play; after a fallback it restores `currentTime` on `loadedmetadata` and resumes playback, and it logs every media error once — including "no MediaError", which is what an aborted request looks like. **(3) New probe stage**: a brand-new profile (separate browser, nothing installed) presses play and must be at `currentTime > 2`, `paused === false`, no `abort`, `?v=` url intact — measured **t=3.57 s, paused false, err 0, events ["playing"]**. `release_probe` now **25/25**; `guide_check` 38/38; `check_book` sm05a --shots clean, sm05b clean (2 warnings); CACHE `ebooks-v74` |
+
+| 2026-12-01 | Turn **q2** and **q4** into clips in the p1 style: the typed answer disappears (`printed: true`, `boxes: []`, tex in `Q2_STEPS`/`Q4_STEPS`), a reorder remark opens each one, q4 also gets the 0-coefficient remark pair, the conclusion sits beside the division as the reader sets it, poster = the first line, scrubber bottom-right | New shared stage `media/onediv.js` (the p1 device for a single division) + `guide-q2.html` / `guide-q4.html`. **1:1 holds**: 1600 px per 480 pt, 12.5 pt type = 41.67 px; against the reader's own 12.5 px tex every row baseline is within **0.01 pt** (q2 8 rows, q4 6 rows), block 142.6 / 111.4 pt, answer block at 22.2 pt with the conclusion at 240 / 258. q2: 10 beats, **34.90 s**, 1047 frames, 487 439 B, 1600 × 500. q4: 9 beats, **31.90 s**, 957 frames, 418 797 B, 1600 × 556. Callout gaps **7.95–8.27** / **8.22–8.27 pt**, own-step overlap **0 px²** on all 19 beats, no leaders/arrows; q2's last MULTIPLY box flips above its row (the 150 pt frame ends first) — new rule in §10.1. `media.js` names each panel `data-media` (page 3 holds two) and `guide_check` scopes itself to the question's own panel and to the page's grown-sheet shift. QA: `guide_audit` q2 9/9, q4 6/6, `guide_check` p1/q2/q4 all pass, `check_book` sm05a --shots clean, sm05b clean (2 warnings), `release_probe` 25/25 (incl. first-visit play); CACHE `ebooks-v75` |
 
 ## Known warnings
 

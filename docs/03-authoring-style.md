@@ -425,6 +425,12 @@ arithmetic, and the result landing**.
   slid back inside and the shift is reported in points; the type is never shrunk to make it fit, and a
   box is never re-wrapped to dodge something — report the geometry instead. Round the top **up**, never
   to nearest: rounding down eats into the 8 pt.
+- **When the frame ends before the box does, the box goes 8 pt ABOVE the beat's lowest row** instead of
+  below it (`flip` in the audit), which keeps the same 8 pt clearance and the same "never over its own
+  step"; it then lies over finished rows, which is allowed. A frame that is exactly the working (sm05a
+  q2 is 150 pt for a 142.6 pt division) has no room under the last rows, and a box pushed back inside
+  the frame would sit in the step's own band — the flip is the honest alternative. Never solve this by
+  shrinking the frame's type or by moving the maths.
 - **No leaders and no arrow heads.** The box is the whole pointer: DIVIDE, MULTIPLY, SUBTRACT and the
   remarks carry no line and no arrow. **BRING DOWN keeps its downward arrows** from the intact tail to
   the terms it lands on, and its box still has no leader.

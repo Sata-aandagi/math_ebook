@@ -24,6 +24,9 @@ export function addMedia(pageNo, overlay) {
     const [x0, y0, x1, y1] = item.region;
     const box = document.createElement("div");
     box.className = "media";
+    // A page can hold more than one panel (q2 and q4 share a page), so each one
+    // names its own index; QA and debugging can then point at one of them.
+    box.dataset.media = String(n);
     Object.assign(box.style, { left: `${x0}px`, top: `${y0}px`, width: `${x1 - x0}px`, height: `${y1 - y0}px` });
     const video = document.createElement("video");
     // Versioned with the rest of the book's data, so a release replaces the clip

@@ -470,6 +470,42 @@
         "top": 247,
         "height": 14
       }
+    },
+    {
+      "page": 3,
+      "region": [
+        66,
+        257.2,
+        546,
+        407.2
+      ],
+      "src": "media/guide-q2.mp4",
+      "poster": "media/guide-q2.jpg",
+      "title": "Play the solution of Q2",
+      "scrub": {
+        "left": 352,
+        "width": 120,
+        "top": 132,
+        "height": 14
+      }
+    },
+    {
+      "page": 3,
+      "region": [
+        66,
+        615.2,
+        546,
+        782
+      ],
+      "src": "media/guide-q4.mp4",
+      "poster": "media/guide-q4.jpg",
+      "title": "Play the solution of Q4",
+      "scrub": {
+        "left": 352,
+        "width": 120,
+        "top": 148,
+        "height": 14
+      }
     }
   ]
 }

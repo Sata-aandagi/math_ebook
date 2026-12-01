@@ -1,7 +1,7 @@
 // Bump on every release so iPads drop the old copy (docs/04-qa-and-release.md).
 // This is also the version every book data url carries: engine/book.js reads it
 // back out of this file, so a release cannot be answered by an older cache.
-const CACHE = "ebooks-v74";
+const CACHE = "ebooks-v75";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SM05 (A) — Q2 solution (inline)</title>
+<!--
+  The stage behind books/sm05a/media/guide-q2.mp4 — the p1 device for one
+  division (see docs/03-authoring-style.md §10.1).
+
+  The frame is q2's answer region, [66, 257.2, 546, 407.2] pt = 480 × 150 pt, at
+  1600 × 500 px: 480 pt of page is 1600 px, so 12.5 pt of the book's type is
+  41.67 px and nothing is scaled. The reader sets this answer as a division on the
+  left and its conclusion beside it at x = 240 pt, which is what `conclAt` says.
+
+  The beats (3 s each, entry and exit inside the beat):
+    REMARK   order the dividend and the divisor by decreasing degree
+    DIVIDE / MULTIPLY / SUBTRACT  ×3, the third subtraction leaving the 6
+  and then the answer's own conclusion, its quotient tied to the quotient row in
+  blue and its remainder to the last row in green. No bring-down in this
+  question, so nothing here draws an arrow.
+-->
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="onediv.css">
+<style>
+  html, body { width: 1600px; height: 500px; }
+  #stage, #camera { width: 1600px; height: 500px; }
+  .inner { width: 480px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../../vendor/katex/katex.min.js"></script>
+<script type="module">
+import { Q2_STEPS } from "../solutions.js";
+import { boot } from "./onediv.js";
+
+boot({
+  id: "q2",
+  region: [480, 150],
+  at: [66, 257.2],
+  width: 1600,
+  height: 500,
+  conclAt: [240, 0],
+  leftPt: 22.2,
+  steps: Q2_STEPS[0],
+  moves: [
+    { kind: "REMARK", note: "Order the terms of the dividend and divisor by decreasing degree.", at: [[1, null, null], [1, "divall"]], show: [] },
+    { kind: "DIVIDE", tex: "12x^{3}\\div(-4x)=-3x^{2}", at: [[1, 0, 0], [1, "div"], [0, 0, 0]], show: [[0, 0, 0]] },
+    { kind: "MULTIPLY", tex: "-3x^{2}(-4x+1)=12x^{3}-3x^{2}", at: [[1, "divall"], [0, 0, 0], [2, null, null]], show: [[2, null, null]] },
+    { kind: "SUBTRACT", at: [[1, 0, 3], [2, null, null], [3, null, null]], show: [[3, null, null]] },
+    { kind: "DIVIDE", tex: "8x^{2}\\div(-4x)=-2x", at: [[3, 0, 0], [1, "div"], [0, 1, 1]], show: [[0, 1, 1]] },
+    { kind: "MULTIPLY", tex: "-2x(-4x+1)=8x^{2}-2x", at: [[1, "divall"], [0, 1, 1], [4, null, null]], show: [[4, null, null]] },
+    { kind: "SUBTRACT", at: [[3, 0, 2], [4, null, null], [5, null, null]], show: [[5, null, null]] },
+    { kind: "DIVIDE", tex: "-4x\\div(-4x)=1", at: [[5, 0, 0], [1, "div"], [0, 2, 2]], show: [[0, 2, 2]] },
+    { kind: "MULTIPLY", tex: "1(-4x+1)=-4x+1", at: [[1, "divall"], [0, 2, 2], [6, null, null]], show: [[6, null, null]] },
+    { kind: "SUBTRACT", at: [[5, 0, 1], [6, null, null], [7, null, null]], show: [[7, null, null]] },
+  ],
+});
+</script>
+</body>
+</html>

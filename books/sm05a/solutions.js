@@ -301,6 +301,29 @@ export const P1_STEPS = [
   },
 ];
 
+/* Q2's and Q4's answer tex, used only by their guide stages in media/guide-q2.html
+   and media/guide-q4.html. Like P1_STEPS they are deliberately NOT part of
+   SOLUTIONS: the page shows the inline animation, and no reader — not even one
+   running a stale cached solutions.js — may draw a typed answer behind it. */
+export const Q2_STEPS = [
+  {
+    steps: align([
+      m(DIV(raw`-4x+1`, Q2ROWS)),
+      t(raw`$\therefore$ The quotient is $-3x^2-2x+1$`),
+      t(raw`and the remainder is $6$.`),
+    ]),
+  },
+];
+export const Q4_STEPS = [
+  {
+    steps: align([
+      m(DIV(raw`4x^{2}+0x-3`, Q4ROWS)),
+      t(raw`$\therefore$ The quotient is $x+2$`),
+      t(raw`and the remainder is $-x-1$.`),
+    ]),
+  },
+];
+
 export const SOLUTIONS = [
   /* ---------------------------------------------------------------- Practice 1 */
   {
@@ -330,17 +353,10 @@ export const SOLUTIONS = [
   /* ---------------------------------------------------------------- Q2 */
   {
     id: "q2",
-    boxes: [
-      {
-        steps: align([m(DIV(raw`-4x+1`, Q2ROWS))]),
-      },
-      {
-        steps: [
-          t(raw`$\therefore$ The quotient is $-3x^2-2x+1$`),
-          t(raw`and the remainder is $6$.`),
-        ],
-      },
-    ],
+    // The answer is the inline animation in book.json "media"; the tex lives in
+    // Q2_STEPS, outside this list, so no stale file can draw it on the page.
+    printed: true,
+    boxes: [],
   },
 
   /* ---------------------------------------------------------------- Q3 */
@@ -362,17 +378,10 @@ export const SOLUTIONS = [
   /* ---------------------------------------------------------------- Q4 */
   {
     id: "q4",
-    boxes: [
-      {
-        steps: align([m(DIV(raw`4x^{2}+0x-3`, Q4ROWS))]),
-      },
-      {
-        steps: [
-          t(raw`$\therefore$ The quotient is $x+2$`),
-          t(raw`and the remainder is $-x-1$.`),
-        ],
-      },
-    ],
+    // The answer is the inline animation in book.json "media"; the tex lives in
+    // Q4_STEPS, outside this list, so no stale file can draw it on the page.
+    printed: true,
+    boxes: [],
   },
 
   /* ---------------------------------------------------------------- Q5 */

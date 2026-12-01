@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SM05 (A) — Q4 solution (inline)</title>
+<!--
+  The stage behind books/sm05a/media/guide-q4.mp4 — the p1 device for one
+  division (see docs/03-authoring-style.md §10.1).
+
+  The frame is q4's answer region, [66, 615.2, 546, 782] pt = 480 × 166.8 pt, at
+  1600 × 556 px: 480 pt of page is 1600 px, so 12.5 pt of the book's type is
+  41.67 px and nothing is scaled. The reader sets this answer as a division on the
+  left and its conclusion beside it at x = 258 pt, which is what `conclAt` says.
+
+  The beats (3 s each): order the dividend; the divisor's 0x coefficient; then
+  DIVIDE / MULTIPLY / SUBTRACT, with the second remark — the product's 0x² and
+  the divisor's 0x — between the first MULTIPLY and its SUBTRACT; then the second
+  DIVIDE / MULTIPLY / SUBTRACT leaving −x − 1. Then the answer's own conclusion,
+  quotient in blue and remainder in green. No bring-down, so no arrows.
+-->
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="onediv.css">
+<style>
+  html, body { width: 1600px; height: 556px; }
+  #stage, #camera { width: 1600px; height: 556px; }
+  .inner { width: 480px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../../vendor/katex/katex.min.js"></script>
+<script type="module">
+import { Q4_STEPS } from "../solutions.js";
+import { boot } from "./onediv.js";
+
+boot({
+  id: "q4",
+  region: [480, 166.8],
+  at: [66, 615.2],
+  width: 1600,
+  height: 556,
+  conclAt: [258, 0],
+  leftPt: 22.2,
+  steps: Q4_STEPS[0],
+  moves: [
+    { kind: "REMARK", note: "Order the terms of the dividend by decreasing degree.", at: [[1, null, null]], show: [] },
+    { kind: "REMARK", note: "Give each missing power a 0 coefficient", at: [[1, "div", 1]], show: [] },
+    { kind: "DIVIDE", tex: "4x^{3}\\div 4x^{2}=x", at: [[1, 0, 0], [1, "div"], [0, 0, 0]], show: [[0, 0, 0]] },
+    { kind: "MULTIPLY", tex: "x(4x^{2}+0x-3)=4x^{3}+0x^{2}-3x", at: [[1, "divall"], [0, 0, 0], [2, null, null]], show: [[2, null, null]] },
+    { kind: "REMARK", note: "Add a 0 coefficient for missing power", at: [[2, 1, 1], [1, "div", 1]], show: [] },
+    { kind: "SUBTRACT", at: [[1, 0, 3], [2, null, null], [3, null, null]], show: [[3, null, null]] },
+    { kind: "DIVIDE", tex: "8x^{2}\\div 4x^{2}=2", at: [[3, 0, 0], [1, "div"], [0, 1, 1]], show: [[0, 1, 1]] },
+    { kind: "MULTIPLY", tex: "2(4x^{2}+0x-3)=8x^{2}+0x-6", at: [[1, "divall"], [0, 1, 1], [4, null, null]], show: [[4, null, null]] },
+    { kind: "SUBTRACT", at: [[3, 0, 2], [4, null, null], [5, null, null]], show: [[5, null, null]] },
+  ],
+});
+</script>
+</body>
+</html>
