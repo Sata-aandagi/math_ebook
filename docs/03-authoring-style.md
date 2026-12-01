@@ -23,6 +23,24 @@ These rules make every book look and read like the teacher's own notes. Each one
   the page below the frame's bottom edge (647 pt of working in a 590 pt frame, 60 pt opened, the
   last two lines below the rule). See "Accepted exceptions" in `docs/chapters/sm05b.md`; prefer
   scrolling, and record any such case rather than letting it pass silently.
+- **Or grow the frame itself** — the teacher's choice for sm05a page 6 (2026-12-01, "option A"),
+  where scrolling was rejected and the frames had to enclose the answers. A printed frame is one
+  `re` rect in the PDF (a stroke, not four separate rules), so `space` can never extend it: the cut
+  is blank paper and the left/right rules stop at the old bottom. Redraw the page instead:
+  1. measure the **answer's line-box** bottom, not its ink — `place()` counts the `.ln` padding and
+     the key's underline, so a frame that clears the glyphs by 8 pt can still force a scrollbar
+     (sm05a p2 needed 331.4 for ink at 318.6);
+  2. cut the page image on blank rows and paste the lower bands in at the new offsets, fill the
+     joins with paper white, copy the old bottom rule's own pixel rows to the new bottom (same
+     0.5 pt ink and antialiasing) and extend the left/right rules down to it;
+  3. rewrite the page's `height`, every region, anchor and text row in `layout.json` with the same
+     offset function, drop the affected `space` values (the room is real paper now) and pin the new
+     regions in `extract.overrides` so a re-extract keeps the coordinates;
+  4. write down in the chapter doc that the page image is hand-baked — `extract_pages.py` re-renders
+     it from the untouched PDF and would put the old page back under the new coordinates.
+  sm05a page 6: p2's bottom 293.6 → 333.5 and p3's 546.0 → 663.5, "Practice 3:" left 10.1 pt
+  outside the p2 box, page 841.92 → 957.98 pt (the sheet is 29 pt **shorter** than before because
+  145 pt of `space` became real paper). Check the joins at 8× zoom and shoot the whole page.
 - **Before trying a new look**, back up the project folder so it can be reverted in one step.
 
 ## 2. Worked solutions

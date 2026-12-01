@@ -312,6 +312,46 @@ still covers only finished rows (now a general rule in
 q4's at **620**, 10.3 pt under 609.67, first highlight 13.2 pt under. Neither region contains printed
 text, and q2's panel still ends 7.9 pt above q3's question ink (416.33).
 
+## Practice 2 and 3 (page 6): the answer frames
+
+Both typed answers had outgrown their printed boxes: p2's last line `= x² − 2` and p3's `n = 69` sat
+outside the frame. The frames are **full PDF rectangles** (`get_drawings`: 36.0–563.7 × 88.2–293.6 and
+36.0–563.7 × 322.2–546.0, 0.5 pt stroke), so the runtime `space` mechanism alone cannot grow them: a cut
+inserts blank paper but cannot draw the left and right rules, and the box would open at the sides.
+So the two gaps were **baked into `pages/p06.jpg`** and both frames redrawn closed, then `layout.json`
+page 6 was shifted to match (teacher, 2026-12-01, option A):
+
+| | p2 | p3 |
+| --- | --- | --- |
+| frame bottom | 293.6 → **333.5** | 546.0 → **663.5** |
+| frame top | 88.2 (unchanged) | 322.2 → 362.0 (moved with the p3 block) |
+| answer ink bottom | 318.6 | 609.6 → **649.6** (moved +40) |
+| ink → frame bottom | **14.9 pt** | **13.9 pt** |
+| answer box (region) | 132.1–333.5 = 201.4 | 406.2–663.5 = 257.3 |
+| box slack below the last line box | 2.1 pt | 1.9 pt |
+
+- **The frame must contain the answer's line boxes, not just its ink.** `place()` adds the key's
+  underline and the `.ln` padding (0.5 em) below the glyphs, so p2 needed 331.4 and p3 661.5 of box
+  height; a frame that only cleared the ink by 8 pt would have made the reader add a scrollbar.
+- **"Practice 3:" stays outside the box**: its top 343.6 vs the p2 frame bottom 333.5 — 10.1 pt clear.
+  The p3 frame top 362.0 vs the title's bottom 356.6 — 5.4 pt.
+- **q8 starts 13.7 pt under the p3 frame** (text top 677.2 vs 663.5); q9's question 17.7 pt under
+  q8's last line (767.2 answer line box bottom → 789.9).
+- **Page 6 grew from 841.92 to 957.98 pt** (+116.0: +40.0 under p2, +76.0 under the p3 frame), image
+  `p06.jpg` 1786 × 2526 → **1786 × 2874**. With q9's own `space: 70` the sheet is 1027.98 pt — 29 pt
+  **shorter** than the previous 1056.92.
+- **What changed where:** the two old bottom rules and their side stubs were erased and redrawn (same
+  0.5 pt ink, same x 36.0–563.7, copied from the original rules so the antialiasing matches); the left
+  and right rules were extended down to the new bottoms; `layout.json` page 6 height, all six question
+  regions, the anchors and every text row were shifted by +40 (294.0 ≤ y < 553.3) and +116 (y ≥ 553.3);
+  p2/p3 `space` was removed (the room is now real paper) and their regions, q8's and q9's are pinned in
+  `extract.overrides`.
+- **Do not re-run `extract_pages.py` for sm05a without redoing this bake** — a re-extract re-renders
+  p06.jpg from the untouched PDF and would put the old 2526 px page back under the new coordinates.
+- Checked: `check_book sm05a --shots` — clean, **no p2/p3 scroll warning** (both answers now fit their
+  boxes with 2 pt to spare); screenshot `reference/p6-after.png` shows both new rules, the old ones
+  gone and the title outside the box.
+
 ## Feedback log
 
 | Date | Request | What changed |
@@ -337,6 +377,7 @@ text, and q2's panel still ends 7.9 pt above q3's question ink (416.33).
 | 2026-11-27 | On the live site a **first visit** broke playback: pressing play ran ~1.5 s, then `error`/`abort`/`emptied`/`loadstart`, the src fell back to the plain url and the clip restarted at 0 (`paused`). Visits 2 and 3 were fine. The worker's `install → skipWaiting → activate → clients.claim()` was taking over the page while the clip was playing | **(1) No `clients.claim()`.** The worker serves the next navigation instead of claiming an open page, so a first visit is answered by the network end to end (the data urls are versioned anyway). Cost: the cache fills from the second load, not the first. **(2) `loadVideo` keeps its place**: it remembers the position (`timeupdate`) and whether the viewer had asked for play; after a fallback it restores `currentTime` on `loadedmetadata` and resumes playback, and it logs every media error once — including "no MediaError", which is what an aborted request looks like. **(3) New probe stage**: a brand-new profile (separate browser, nothing installed) presses play and must be at `currentTime > 2`, `paused === false`, no `abort`, `?v=` url intact — measured **t=3.57 s, paused false, err 0, events ["playing"]**. `release_probe` now **25/25**; `guide_check` 38/38; `check_book` sm05a --shots clean, sm05b clean (2 warnings); CACHE `ebooks-v74` |
 | 2026-12-01 | Turn **q2** and **q4** into clips in the p1 style: the typed answer disappears (`printed: true`, `boxes: []`, tex in `Q2_STEPS`/`Q4_STEPS`), a reorder remark opens each one, q4 also gets the 0-coefficient remark pair, the conclusion sits beside the division as the reader sets it, poster = the first line, scrubber bottom-right | New shared stage `media/onediv.js` (the p1 device for a single division) + `guide-q2.html` / `guide-q4.html`. **1:1 holds**: 1600 px per 480 pt, 12.5 pt type = 41.67 px; against the reader's own 12.5 px tex every row baseline is within **0.01 pt** (q2 8 rows, q4 6 rows), block 142.6 / 111.4 pt, answer block at 22.2 pt with the conclusion at 240 / 258. q2: 10 beats, **34.90 s**, 1047 frames, 487 439 B, 1600 × 500. q4: 9 beats, **31.90 s**, 957 frames, 418 797 B, 1600 × 556. Callout gaps **7.95–8.27** / **8.22–8.27 pt**, own-step overlap **0 px²** on all 19 beats, no leaders/arrows; q2's last MULTIPLY box flips above its row (the 150 pt frame ends first) — new rule in §10.1. `media.js` names each panel `data-media` (page 3 holds two) and `guide_check` scopes itself to the question's own panel and to the page's grown-sheet shift. QA: `guide_audit` q2 9/9, q4 6/6, `guide_check` p1/q2/q4 all pass, `check_book` sm05a --shots clean, sm05b clean (2 warnings), `release_probe` 25/25 (incl. first-visit play); CACHE `ebooks-v75` |
 | 2026-12-01 | Four more notes: (1) the ordering beat's label is **`Rearrange`**, not `REMARK`; (2) every 0-coefficient step loses its **`REMARK` label word** (p1 b1/b4, q4 steps 2 and 5) — text, counter, box and position unchanged; (3) the **second** "add 0" remark lights only the **product row's `0x²`**, not the divisor's `0x`; (4) the whole animation must sit lower: the panel top and the first highlight at least **8 pt** under the printed question's ink | **Labels.** `guide-p1.html` and `onediv.js` now take a per-move `label` — `Rearrange` (shown as written, `.mix` drops the caps transform) and `""` (counter only, same box, same place) — and `guide_audit` reads the caption each box shows, failing a 0-coefficient beat that keeps a word or an ordering beat that is not `Rearrange`. **Highlight.** b4 and q4's step 5 now light `[[2,1,1]]` only; the first pair still lights the divisor's `0x`. **Clearance.** Question ink measured from the page images at 3 px/pt: p1 515.0, q2 252.0, q4 609.67 → regions p1 `[36.5, 524, 563, 785.28]` = 1600 × 794 (panel 9.00 pt, first highlight 17.80), q2 `[66, 260.2, 546, 408.4]` = 1600 × 494 (8.20 / 9.15), q4 `[66, 620, 546, 782]` = 1600 × 540 (10.33 / 13.20); `layout.json`, `book.json` **and** `extract.overrides` carry the same regions, and the scrub tops moved with the frames (p1 239.6, q2 130.2, q4 143.2). q2 could not grow: its panel bottom 408.4 is already 7.9 pt above q3's question ink (416.33), so its frame shrank to 148.2. `guide_audit` gained the label, second-0-coefficient and clearance checks; a **flipped** box now rounds down to the pixel (rounding up ate 0.3 pt of its 8 pt gap — q2's last MULTIPLY measured 7.74 before the fix, 8.00 after). `guide_check` gained "the panel starts at least 8 pt under the printed question" → **39 checks**. All three re-rendered: p1 **991 126 B** / poster 22 599 B, q2 **499 247 B** / 16 666 B, q4 **406 576 B** / 18 327 B, 19/10/9 beats at 3.0 s. QA: `guide_audit` p1 17/17, q2 9/9, q4 6/6; `guide_check` p1/q2/q4 39/39; `check_book` sm05a --shots clean, sm05b clean (2 warnings); `release_probe` 25/25; CACHE `ebooks-v76`. |
+| 2026-12-01 | The teacher chose **A**: pull p2's frame bottom to 322, move "Practice 3:" and the whole p3 block down ~30 pt (title outside the frame), and pull p3's frame bottom below `n = 69` with a little distance — the typed answers had outgrown both printed boxes | **The frames are PDF rects, so `space` alone cannot extend them** (a cut is blank paper; the side rules stop at the old bottom). Measured the answers properly: the **line-box** bottoms are p2 331.4 and p3 621.5 (ink/underline 318.6 and 609.6) — the frame must clear the line boxes or `place()` makes the answer scroll, so 322/594 would have scrolled p2 and cut p3's last line. The two gaps are baked into `pages/p06.jpg` (+120 px at 294.0, +228 px at 553.33; old bottom rules erased, new ones copied from the originals, both frames' side rules extended): p2 293.6 → **333.5**, p3 546.0 → **663.5**, page 841.92 → **957.98 pt**, image 1786 × 2526 → **1786 × 2874**. `layout.json` page 6 (height, 6 regions, anchors, every text row) shifted by +40.0 / +116.0; p2/p3 `space` removed (the room is real paper) and p2/p3/q8/q9 regions pinned in `extract.overrides`. Clearances: p2 ink → frame **14.9 pt**, p3 **13.9 pt**, "Practice 3:" 10.1 pt outside p2's box, q8 13.7 pt under p3's. Sheet 1027.98 pt — 29 pt **shorter** than before. QA: `check_book sm05a --shots` clean with **no p2/p3 scroll warning**, sm05b clean (2 old warnings), `guide_check` p1/q2/q4 pass, `release_probe` 25/25; CACHE `ebooks-v77`; proof shot `reference/p6-after.png`. Re-extracting p06.jpg from the PDF would undo the bake (recorded in `03-authoring-style.md` §1). |
 
 ## Known warnings
 
