@@ -49,9 +49,10 @@ boot({
   leftPt: 0,
   beat: 2.0,
   steps: P3A_STEPS[0],
-  // The thinking cloud, beside the first line: the teacher's three lines, one per
-  // beat, the divisor in red and the function in blue. It shrinks to its last
-  // line (1 s) and stays to the end.
+  // The thinking bubble, beside the first line: the teacher's three lines, one per
+  // beat, the divisor in red and the function in blue. It starts one beat after
+  // row 1 — that beat belongs to the highlights — then shrinks to its last line
+  // (1 s) and stays to the end.
   cloud: {
     lines: [
       'Find the remainder when <span class="bl">f(x)</span>÷<span class="rd">(x−3)</span>.',
@@ -59,7 +60,13 @@ boot({
       'Remainder = <span class="bl">f(</span><span class="rd">3</span><span class="bl">)</span>.',
     ],
     lineDur: 2.0,
+    delay: 2.0,
   },
+  // The first beat marks the working line it is about: the KaTeX span of row 1,
+  // which runs from "f(x)" to the end of "2(k − 39)". The printed question's own
+  // words are marked by the page overlay (book.json "media[].hints"), because they
+  // are outside this frame.
+  highlight: { row: 0, sel: ".katex", pad: 1.2 },
   beats: [
     { rows: [0] },
     { rows: [1], note: { text: "It is also given that remainder = 0", kind: "note", anchor: { row: 1 }, align: "below", left: "cloud" } },

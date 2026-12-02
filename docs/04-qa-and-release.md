@@ -48,17 +48,51 @@ It reads `BOOK_NAME` through the reader for every book in `books/catalog.json`, 
 export uses, and fails if the name loses `book.json`'s `form` (the teacher's books are S4) or if
 `engine/viewer/app.js` stops building the name from `BOOK_NAME`.
 
-The thinking cloud's silhouette has its own check:
+The thinking bubble has its own check:
 
 ```powershell
 node cloud_path_probe.mjs sm05a p3a
 ```
 
-It parses the bubble's one path and, at every join, compares the incoming and outgoing tangents — a union
-of circles fails there, a smooth loop is ~0° (p3a 0.0125°, limit 1°). It then walks the path with the
-browser's own `getPointAtLength` every 0.35 pt and measures how much the direction changes per step (p3a
-worst 5.91°, limit 30°) — "fills the box" alone is not enough, because a cusped outline fills it too. It
-also measures the path's bbox against the 205 × 80 design box and the rendered ink against the box.
+It reads the bubble's rectangle back out of the stage: **no corner radius**, a black 3.2 px non-scaling
+edge, and the box equal to the lines' ink plus 2 × 3.5 pt of padding on **every** side — checked in both
+states, the three-line bubble and the single-line one it shrinks to (p3a: 192.02 × 52.80 pt and
+97.00 × 20.80 pt, 3.50 pt padding on all four sides). It also checks the first beat's marker band against
+the working's first row (it starts at the `f(x)` span and covers the row's whole ink height).
+
+The hint that runs with a clip on the printed page has one too:
+
+```powershell
+node hint_probe.mjs sm05a p3a
+```
+
+It walks **every band** the clip carries (`media[].hints` is a list; each `.media-hint` carries
+`data-hint="k"`), and for each one proves it is hidden while the clip sits at rest on frame 0, shows over
+the printed words when the clip is there (the book's own opacity and rect), disappears after its fade,
+comes back when the clip is sought back in, lives in the page overlay (not ink, not an answer), stays
+clear of the panel above it, and that `export.js` never draws it. p3a: 1 band, 9 ok. p3b: 1 band, 9 ok.
+
+A page that opens its room with `space` needs its printed ink checked where the reader draws it, not on
+the page image:
+
+```powershell
+node cz_probe.mjs sm05a        # the "Challenge Zone" title and Q7 on page 4
+```
+
+It rebuilds the sheet's own slicing (each `.bg-slice` knows its band and its top) at 3 px/pt and reads the
+ink rows twice: from the page image and from the composite, so it reports the **rendered** gap and catches
+any ink the page image does not put there (the sliver a cut tore off). p3b/p3a aside, it is the check that
+proves sm05a page 4's `space` actually lands the title 8.67 pt above Q7.
+
+`guide_audit` grew three sections for a working revealed row by row (p3b): `rows:` counts the rows the
+stage turns on (17 over 11 lines), `bands:` prints every colour band's window and re-renders the last
+frame to prove the kept bands are still at their opacity, and `boxes:` prints each tight box's rect, its
+four paddings and its lines' words with their colours. It also **samples the clip's pixels**: one frame
+per band is decoded from the mp4 as raw `rgb24` by ffmpeg, the band's own rectangle is read (ink and bare
+paper dropped) and the median is compared with the tint the book asks for — `255 − o(255 − c)` over
+white. That is what proves `x² − 16` is red and `ax + b` green in the delivered file, not just in the
+stage's config; it fails if the clip has not been re-rendered after a colour change (which is how the
+stale v86 clip was caught). Needs ffmpeg: set `FFMPEG` if it is not on PATH.
 
 For a book with scenario boards (`"infographics": true`):
 
@@ -123,6 +157,32 @@ and surviving a reload, and the
 out of the rendered page and demands the track and the orange thumb colours — the same clip with the
 bar hidden is the control, so a merely present-but-invisible bar fails. It writes
 `books/<id>/reference/guides/<id>-<q>-scrub-clip.png`.
+
+Since 2026-12-02 it also reads the panel **at rest**, in painted pixels (the teacher opened a page and
+saw each animation's first step before pressing play):
+
+- it reaches the clip's own page through the thumbnails (a book can be 15 pages long; one next-page
+  click only ever served page 2) and pans until the whole panel is inside the window — p3b is 657 css
+  px tall in an 820 px window;
+- it screenshots, crops the panel and counts non-white pixels with the play button and the scrubber
+  **cut out** (their boxes plus 6 css px for the rim and the shadow, and the crop inset 2 device px so a
+  printed line lying on the region's edge cannot be counted): **0** on all five sm05a clips out of
+  0.88–1.74 M px (limit 50);
+- the same reader counts, inside those cut boxes, the scrubber's **track and orange thumb** colours and
+  the button's non-white pixels — the controls must stay visible above the curtain (4 754 track /
+  738 thumb / 1 758 button px on p3b at rest);
+- the curtain must be the video's own rectangle (four edges within 0.6 px), white, above the video and
+  under the ink layer (z-index 0 after the video, before the ink canvases in DOM order), and
+  `pointer-events: none`;
+- a **real mouse click** on ▶ at rest must start the clip (not `element.click()`), the curtain must lift,
+  and the same rectangle must then carry ink (15 453–58 117 non-white px); seeking back to 0 and a
+  replay must not put it back; a **fresh reload** covers the panel again while the saved stroke still
+  paints above it (1 234–1 787 dark px — the pixel proof that the curtain is under the ink); a scrub
+  before the first play lifts it; and a `@media print` rule hides it.
+
+The proofs are `reference/guides/<id>-<q>-idle.png` (the whole reader) and `-idle-with-ink.png` (a
+fresh visit with the saved stroke over the white panel); the side-by-side sheet for the teacher is
+`reference/guide-stills/sm05a-idle-vs-play-v88.png`.
 
 `release_probe` also proves the **release-moment fallback** (see §2.1 and
 [05-engine-notes.md](05-engine-notes.md)): it refuses every `?v=` data url once with a 500 and demands

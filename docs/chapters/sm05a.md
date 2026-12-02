@@ -352,6 +352,22 @@ page 6 was shifted to match (teacher, 2026-12-01, option A):
   boxes with 2 pt to spare); screenshot `reference/p6-after.png` shows both new rules, the old ones
   gone and the title outside the box.
 
+## "Challenge Zone" on page 4: moved down to sit over Q7
+
+The green title sat 16.0 pt above Q7's ink, with the gap to Q6's answer space above it — the teacher asked
+for it to sit just over Q7 (2026-12-02). The title block (**green text + its underline**, ink
+x 36.0–154.7 pt, y 475.0–490.7 pt — 1425–1472 px on the 3 px/pt page image) was **copied down 21 px =
+7.0 pt** (a plain cut-and-paste of the pixels; the paper there is pure `#ffffff`, so the old position is
+filled white) to **y 482.0–497.7 pt**, leaving **9.0 pt** to Q7's ink top at 506.67 pt.
+
+- Nothing else on the page moved: the question ink, the page height (841.92 pt) and every region/anchor in
+  `layout.json` are untouched — only the title's own text row in `layout.json` moved by the same 7.0 pt
+  (470.6–491.4 → 477.6–498.4), so search and links stay on the ink.
+- Proof: `reference/cz-after.png` (2×) shows the title in its new place with 9 pt to Q7 and no trace of the
+  old one. `check_book sm05a --shots` clean, `sm05b` clean (2 old warnings).
+- Like page 6, **do not re-run `extract_pages.py` for sm05a** without redoing this crop: it re-renders
+  p04.jpg from the PDF and puts the title back where it was.
+
 ## Practice 3a (page 10): the reveal clip
 
 Practice 3a is not a division: its answer is the key's chain of aligned rows. The clip keeps every row
@@ -377,39 +393,46 @@ carries `printed: true, boxes: []`) with the reader's own markup and metrics. Ag
   opaque panel there would have erased the middle of that rule. 360.7 stops 0.3 pt above it and still
   leaves 25 pt under the last line.
 
-**Beats** (2.0 s each, entry/exit inside the beat):
+**Beats** (2.0 s each, entry/exit inside the beat; the first beat is the highlights, teacher 2026-12-02):
 
 | # | t | what lands | beside it |
 | --- | --- | --- | --- |
-| 1 | 0.0 | `Let f(x) = (x+k)(x+k−7)+2(k−39).` | thinking cloud, line 1 |
-| 1b | 2.0 | — | cloud line 2 (`Set divisor = 0 → x = 3.`, red) |
-| 1c | 4.0 | — | cloud line 3 (`Remainder = f(3).`, `f( )` blue, `3` red) |
-| 1d | 6.0–7.0 | — | cloud shrinks to line 3 only (1 s) and stays |
-| 2 | 7.0 | `By the remainder theorem,` / `f(3) = 0` | note `It is also given that remainder = 0` |
-| 3 | 9.0 | `(3+k)(3+k−7)+2(k−39) = 0` | — |
-| 4 | 11.0 | `(3+k)(k−4)+2k−78 = 0`, `3k+k²−12−4k+2k−78 = 0`, `k²+k−90 = 0` | remark `simplify` |
-| 5 | 13.0 | `(k−9)(k+10) = 0`, `k+10 = 0 or k−9 = 0`, `k = −10 or k = 9` | note `solve quadratic equation`, kept |
+| 1 | 0.0 | `Let f(x) = (x+k)(x+k−7)+2(k−39).` | **blue band** on `f(x) … 2(k−39)` in the clip + **red band** on the printed question's `divided by x − 3` |
+| 1b | 2.0 | — | bubble line 1 (`Find the remainder when f(x)÷(x−3).`, blue and red) |
+| 1c | 4.0 | — | bubble line 2 (`Set divisor = 0 → x = 3.`, red) |
+| 1d | 6.0 | — | bubble line 3 (`Remainder = f(3).`, `f( )` blue, `3` red) |
+| 1e | 8.0–9.0 | — | bubble shrinks to line 3 (1 s) **and both bands fade out** in the same second |
+| 2 | 9.0 | `By the remainder theorem,` / `f(3) = 0` | note `It is also given that remainder = 0` |
+| 3 | 11.0 | `(3+k)(3+k−7)+2(k−39) = 0` | — |
+| 4 | 13.0 | `(3+k)(k−4)+2k−78 = 0`, `3k+k²−12−4k+2k−78 = 0`, `k²+k−90 = 0` | remark `simplify` |
+| 5 | 15.0 | `(k−9)(k+10) = 0`, `k+10 = 0 or k−9 = 0`, `k = −10 or k = 9` | note `solve quadratic equation`, kept |
 
-Clip **17.2 s / 516 frames / 416 991 B**, poster 25 072 B (frame 0 = row 1 only).
+Clip **19.2 s / 576 frames / 396 266 B**, poster 25 072 B (frame 0 = row 1 only, the bands still at
+opacity 0).
 
-**Notes and cloud are set at the book's own 12.5 pt** (teacher, 2026-12-01), so each box is 21.9 pt tall,
-and they never cover their own step (`own` 0 px² on all 5 beats, nothing clamped):
-`It is also given…` 57.9–79.8 under the cloud at x 262 (176.7 × 21.9), `simplify` 101.7–123.6 beside the
-three-line group at x 262 (50.1 × 21.9), and `solve quadratic equation` 130.5 × 21.9 at **x 243.9,
-y 131.1–153.0** — its **middle on the 142.2 seam** between `k²+k−90 = 0` and `(k−9)(k+10) = 0`, 12 pt
-right of the lower row's ink (231.9) and 6.9 pt above the `or k−9 = 0` line beneath it (which starts at
-159.9). The module's `boundary` rule centres the box on the named row's top edge; the audit prints the
-rect and the −11.7 pt gap.
-The cloud is **one smooth closed Bézier loop** (teacher's reference, 2026-12-01): 24 outline points — four
-bumps over the top with the middle one biggest, a big arc down each side, two shallow bumps under the
-bottom — joined as **centripetal Catmull-Rom**, whose control points put every join tangent-continuous by
-construction (no cusp, which the circle union had: three V's on top and three underneath). `cloudPath()`
-fits the loop's bbox to the 205 × 80 design box and emits one `M…C…Z`; the shrink is a `scale()` of that
-same path, so 106 × 48 is the same cloud with the same ~1 page px `#1a1a1a` edge
-(`vector-effect: non-scaling-stroke`). No dots and no tail. `cloud_path_probe.mjs` is the gate: tangent
-jump at every join **0.0125°** (limit 1°), turning along the path **5.91°** worst per 0.35 pt step (limit
-30°, 0 of 1 460 steps over), path bbox **205.00 × 80.00** (gap 0.00 pt), rendered ink **687 × 270 px** for
-a 683.7 × 266.7 px box. No leader, no arrow.
+**The printed question's band** is a page overlay, not part of the clip: `book.json` `media[].hints` puts a
+`.media-hint` at **x 256.5–340.7, y 94.1–106.5 pt** — the ink of "divided by x − 3" (x 257.66–339.5,
+y 95.33–105.33) plus a 1.2 pt margin, stopping before the comma. It is driven by the clip's own clock in
+`engine/viewer/media.js` (rAF while playing, `timeupdate`/`seeked` otherwise), hidden at rest on frame 0,
+opacity 0.42 in red with `mix-blend-mode: multiply` so the printed words stay black, and gone after its
+fade (8–9 s). It sits in the page overlay — above the paper, under the ink layer, and never drawn by the
+PDF export. `hint_probe.mjs` proves all of that, including the return on a seek back.
+
+**Notes and bubble are set at the book's own 12.5 pt**, and the notes never cover their own step (`own`
+0 px² on all 5 beats, nothing clamped): `It is also given…` at **334.5, 181.0** (176.7 × 21.9, 8 pt under
+the shrunk bubble), `simplify` at 334.5, 234.4 (50.1 × 21.9), and `solve quadratic equation` 130.5 × 21.9
+at **x 243.9, y 131.1–153.0** — its **middle on the 142.2 seam** between `k²+k−90 = 0` and
+`(k−9)(k+10) = 0`, 12 pt right of the lower row's ink (231.9) and 6.9 pt above the `or k−9 = 0` line
+beneath it (159.9); the module's `boundary` rule centres the box on that seam and the audit prints the
+−11.7 pt gap.
+The bubble is **a plain rectangle that hugs its text** (teacher, 2026-12-02): a single SVG `rect` with
+**no corner radius**, white fill, **pure black `#000`** edge of 3.2 stage px held by
+`vector-effect: non-scaling-stroke`, drawn half an edge inside the box so its ink is the box exactly.
+`buildCloud()` measures the lines' own ink and adds **3.5 pt on every side**: **192.02 × 52.80 pt** for the
+three lines and **97.00 × 20.80 pt** once shrunk to the last one, 3.50 pt of padding on all four sides in
+both states (probe: `cloud_path_probe.mjs`). The marker band inside the clip runs on the working's first
+row from the `f(x)` span (x 26.85) to the closing bracket (x 244.10), the row's ink height plus 0.6 pt.
+No leader, no arrow.
 
 ## Feedback log
 
@@ -441,6 +464,146 @@ a 683.7 × 266.7 px box. No leader, no arrow.
 | 2026-12-01 | Three notes: (1) the thinking cloud loses its three dots and gets a **dark edge** (black or very dark grey), same thickness; (2) `solve quadratic equation` moves up so its **middle sits on the seam** between `k²+k−90 = 0` and `(k−9)(k+10) = 0` (top ≈ 131); (3) the exported PDF's file name must **lose the S5** — `SM05-A-More-about-Polynomials-solutions.pdf`, same for sm05b | **Cloud.** The three dots are deleted (`reveal.js`, `reveal.css`) — no tail either: the bubble is the whole pointer. Edge `#cfcbc2` → **`#1a1a1a`**, still 3.2 stage px (≈ 1 page px); the body is now drawn **half a stroke inside its box**, because `overflow: hidden` had been clipping the old edge to about 1.5 px (measured 1–2 px of ink at 1×, now 3 px: shoulder + core + shoulder). Shape, the 205 × 80 → 106 × 48 pt shrink, the timing and the cloud's position are unchanged; the 2× closeup shows the seven bumps, the flat bottom and **no dots**. **Note.** New `align: "boundary"` in `reveal.js` centres the box on the top edge of the row it names: `solve quadratic equation` 130.5 × 21.9 at x **243.9**, top **131.1**, bottom **153.0**, right **374.4** — middle on the 142.2 seam, 12.0 pt right of `(k−9)(k+10) = 0`'s ink (231.9) and 6.9 pt clear of the `or` line's ink (159.9); `guide_audit` own **0 px²**, gap −11.7 pt, no shift and no clamp. **PDF name (engine change, asked for by Chief).** `engine/book.js` gains `BOOK_FILE_NAME = [BOOK.code, BOOK.title]`; `engine/viewer/app.js` builds the PDF name from it, while `BOOK_NAME` (form + code + title) stays the page title and the library's form grouping. New `tools/qa/pdf_name_probe.mjs` checks it with no export — and that app.js cannot drift back — printing `SM05-A-More-about-Polynomials-solutions.pdf` for sm05a and `SM05-B-…` for sm05b, both without `S5`. **QA.** `guide_audit sm05a p3a` exit 0 (5 beats, own 0 px², cloud shrinks once 6–7 s, notes in/out with their beat); `baseline_probe` still 0.01 px; `guide_check` p3a 39/39 and p1/q2/q4 unchanged; `check_book` sm05a --shots clean, sm05b clean (2 old warnings); `release_probe` 25/25; clip **400 215 B** / poster 25 072 B / 516 frames / 17.20 s; CACHE `ebooks-v81` |
 | 2026-12-01 | Two notes: (1) the cloud must be a **real cloud** — five or six big circles merged, smooth outline with no straight side and no flat-bottomed rectangle, filling the whole 205 × 80 pt box, the same cloud when shrunk; (2) the form is **S4**, not S5 — keep the form in the name, so the PDF saves as `S4-SM05-A-More-about-Polynomials-solutions.pdf` (this withdraws the `BOOK_FILE_NAME` change) | **Cloud.** The rectangle + arcs device is gone. `reveal.js` now computes the **union of six circles** as **one closed path**: each circle's circumference is cut where it lies inside another circle, the remaining arcs are chained end to end and emitted as one `d` of `A` arcs (`cloudUnion()`), so there is no interior arc and no straight edge, and the lower halves make the scalloped bottom. Circles in a 205 × 80 design box: (40, 40, 40), (95, 34, 34), (134, 30, 30), (169, 44, 36), (85, 52, 28), (135, 55, 25). The path is drawn once in design points and the shrink is `scale(w/205, h/80)` — the same cloud at 106 × 48; `vector-effect: non-scaling-stroke` keeps the `#1a1a1a` edge at 3.2 stage px (≈ 1 page pt) at every size; the text moved into `.cloud-clip` so half an edge may paint outside the bubble but no letter can. New `tools/qa/cloud_path_probe.mjs`: the path's inside equals the circles' union (**0 mismatches** on a 1 pt grid), the union reaches all four sides (worst gap **0.25 pt**, limit 2), and the rendered ink is **687 × 270 px for a 683.7 × 266.7 px box** = 206.1 × 81.0 pt for 205 × 80 (half an edge each side). **Form S4.** `book.json` of both books `"form": "S5" → "S4"`; `engine/book.js`'s `BOOK_FILE_NAME` removed and `engine/viewer/app.js` builds the PDF name from `BOOK_NAME` again — `pdf_name_probe.mjs` prints `S4-SM05-A-More-about-Polynomials-solutions.pdf` and `S4-SM05-B-…`, both starting with `S4` and free of `S5`; the reader title is now `S4 SM05 (A) …` and the shelf groups under **S4**. **QA.** `guide_audit` p3a exit 0 (5 beats, own 0 px², cloud shrinks once 6–7 s); `baseline_probe` 0.01 px; `guide_check` p3a/p1/q2/q4 **39/39** each; `check_book` sm05a --shots clean and sm05b clean (2 old warnings — the engine re-QA on the catalog's two books); `release_probe` 25/25; clip **421 919 B** / poster 25 072 B / 516 frames / 17.20 s; CACHE `ebooks-v82` |
 | 2026-12-01 | The cloud **still fails**: the union of six circles leaves a sharp cusp wherever two circles meet (three V's over the top, three under the bottom) — "a string of circles", not a cloud. Rewrite the outline as **smooth cubic Bézier**: 3–4 bumps over the top of different sizes with the middle biggest and tangent-continuous joins, a big arc down each side, two shallow bumps under the bottom, filling the 205 × 80 box; the acceptance test is **no corner** (turning ≤ 30° anywhere), not just "fills the box" | **New outline.** `reveal.js`: `cloudUnion()` (arcs of a circle union) is gone, replaced by `cloudSegments()` + `cloudPath()`. 24 points in a unit square → **centripetal Catmull-Rom** (`alpha = 0.5`; the uniform form overshoots and can loop back where the spacing is uneven, which a bumpy outline always is) → one closed `M…C…Z`, mapped so the **curve's** bbox (not the points') is exactly 205 × 80. Centripetal CR puts the control points of each join on one line, so every anchor is tangent-continuous by construction. Bumps at x 26.7 / 60.5 / 102.5 / 147.6 pt, tallest in the middle (y 0 at 102.5), the two under the bottom at y 73.6 and 73.2. **Acceptance.** `cloud_path_probe.mjs` rewritten: it parses the `d`, compares the incoming and outgoing tangents at all 24 joins (**worst 0.0125°**, from 3-decimal printing only; the circle union would show the full cusp angle), then walks the path with the browser's `getPointAtLength` every 0.35 pt and measures the direction change per step (**worst 5.91°, 0 of 1 460 steps over 30°**, p99.9 5.63°); bbox **205.00 × 80.00** (gap 0.00 pt) and rendered ink **687 × 270 px** for a 683.7 × 266.7 px box. Text stays fully inside (line 1 interior 2.5–204.1 pt for text at 10–195). Everything else unchanged: clip **416 991 B** / poster 25 072 B / 516 frames / 17.20 s; `guide_audit` exit 0 (own 0 px², cloud shrinks once 6–7 s); `baseline_probe` 0.01 px; `guide_check` p3a 39/39 and p1/q2/q4 39/39; `check_book` sm05a --shots clean, sm05b clean (2 old warnings); `release_probe` 25/25; `pdf_name_probe` S4 OK; CACHE `ebooks-v83` |
+| 2026-12-01 | The teacher gives up on the cloud: the bubble becomes **one very round rectangle** — white, **pure black `#000`** edge about 1 page px, corners so large they are nearly half-circles (ry 45–50 % of the height, rx 36–40 pt) so it cannot read as a plain box; still filling 205 × 80 (106 × 48 shrunk), half an edge inset so nothing is clipped. **Must check**: the bigger corners may cut the three lines' ink corners — if they do, report the numbers, never shrink the text | **Shape.** The 24-point Bézier cloud is deleted (`CLOUD_DESIGN`, `cloudSegments()`, `cloudPath()`); `buildCloud()` now appends a single SVG `rect` from `cloudRect(PT)`: `x = y = 0.480`, `204.040 × 79.040` pt, **`rx = ry = 36`**, `fill #fff`, `stroke #000`, `stroke-width 3.2`, `vector-effect: non-scaling-stroke` (so the edge is 3.2 px before and after the shrink). The half-edge inset puts the ink exactly on the 205 × 80 box (rendered ink **684 × 267 px** for a 683.67 × 266.67 px box, i.e. 205.1 × 80.1 pt). **Corner vs text — the deciding measurement.** At `ry = 38` (48.1 % of 79.04) the bottom-left corner of `Remainder = f(3).` (ink x 10.0, y 66.7) lands **0.02 pt OUTSIDE**; so the radius is **36** (45.5 %), which leaves that corner **0.80 pt inside**, line 1's top-left 5.27 pt and line 2's bottom-left 8.56 pt — no text, size or padding touched, and the 7 pt straight run left on each side still reads as a very round box. **Probe rewritten** (`cloud_path_probe.mjs`): corners equal and 40–52 % of the height, no step of the path turning more than 30° when walked every 0.35 pt (**worst 0.58°**, 0 of 1 439 over), rect bbox 204.040 × 79.040 with the 0.48 pt inset (limit 2), computed edge `rgb(0, 0, 0)` at `3.2px` with `non-scaling-stroke`, and every line's ink-bbox corners inside the rounded rect (it reads the rect and the line inks back out of the stage via `GUIDE.cloudShape()`; the shape is convex, so four corners inside means the whole line is). Clip **390 577 B** / poster 25 072 B / 516 frames / 17.20 s. QA: `guide_audit` exit 0 (5 beats, own 0 px², cloud shrinks once 6–7 s, notes in/out with their beat); `baseline_probe` 0.01 px; `guide_check` p3a **39/39** and p1/q2/q4 **39/39**; `check_book` sm05a --shots clean, sm05b clean (2 old warnings); `release_probe` **25/25**; `pdf_name_probe` S4 OK; CACHE `ebooks-v84` |
+| 2026-12-02 | The **"Challenge Zone"** title floats too high above Q7 — move the block down so it sits just over the question (8–10 pt), leaving the question and every region untouched | The title block (green text + underline) was cut out of `p04.jpg` and pasted **21 px = 7.0 pt lower**: ink y **475.0–490.7 → 482.0–497.7 pt**, gap to Q7's ink top (506.67) **16.0 → 9.0 pt**. The old position is filled white (the paper there is `#ffffff`, sampled), nothing else on the page moved, page height and every region/anchor in `layout.json` are unchanged, and only the title's own text row shifted (470.6–491.4 → 477.6–498.4) so search stays on the ink. Proof `reference/cz-after.png`; `check_book` sm05a --shots clean, sm05b clean (2 old warnings). **Do not re-run `extract_pages.py` for sm05a** or p04.jpg goes back. |
+| 2026-12-02 | Four notes on **Practice 3a**: (1) the bubble becomes a **plain rectangle**, square corners, black edge, and *just* big enough — 3–4 pt of padding, no empty space, no overlap, in both the three-line and the shrunk state; (2) the **first beat is highlights**: a blue band on the working's first line from `f(x)` to `2(k−39)`, and a red band on the printed `divided by x − 3` (outside the frame, so it must be a page overlay driven by the clip's clock, gone from the PDF and the ink); (3) every highlight fades out in the same window as the bubble's shrink; (4) the timeline gains one beat | **Bubble.** `cloudRect()`/`CLOUD_RADIUS` are gone; `buildCloud()` measures each line's ink with a `Range`, adds **3.5 pt** on every side and moves the node so the text keeps its place: **192.02 × 52.80 pt** (3 lines) → **97.00 × 20.80 pt** (1 line), 3.50 pt of padding on all four sides in both states, no rx/ry, `#000` edge 3.2 px non-scaling. **Highlights.** `guide-p3a.html` gains `highlight: { row: 0, sel: ".katex", pad: 1.2 }` → a `.mark` in the behind layer at x 26.85–244.10 pt, the row's ink height + 1.2 pt; `book.json` gains `media[].hints` → `.media-hint` at **256.5–340.7 × 94.1–106.5 pt** (the ink of "divided by x − 3", stopping before the comma), red at 0.42 with multiply, driven by the clip clock in `media.js` (rAF + timeupdate/seeked), hidden at rest on frame 0 and after the fade, back on a seek back, in the overlay only — never in the PDF (`export.js` does not know the class) and never on the ink layer. New `tools/qa/hint_probe.mjs` (8 checks). **Timeline.** `cloud.delay = 2.0` holds the bubble one beat: row 1 + both bands at 0, bubble lines at 2/4/6, shrink + fade 8–9, working beats at **9/11/13/15**, total **19.2 s / 576 frames**; beat 1's fadeIn now starts with the bubble's first line so no empty box sits on screen. Clip **396 266 B** / poster 25 072 B. **QA.** `guide_audit` exit 0 (5 beats, own 0 px², one shrink); `baseline_probe` 0.01 px; `cloud_path_probe` 8/8 (both states 3.50 pt); `guide_check` p3a 39/39, p1/q2/q4 39/39; `check_book` sm05a --shots clean, sm05b clean (2 old warnings — the engine re-QA for the overlay); `release_probe` 25/25; `pdf_name_probe` S4 OK; CACHE `ebooks-v85` |
+
+
+## Page 4: why the "Challenge Zone" title was still far above Q7
+
+The v85 crop moved the title down 7 pt in `pages/p04.jpg`, and the page image then measured a normal
+8.67 pt gap (title ink 482.33–498.00, Q7 ink from 506.67). The reader still drew the title **148.67 pt**
+above Q7, because the gap is not the image's: it is the page's `space` cuts.
+
+- **The cut that mattered was Q6's, not Q7's.** Q6's region ended at **497.3**, inside the title's own
+  ink (which reaches 498.00), and its `space: 140` opened the page from that row. Everything at or below
+  497.3 moved down 140 pt (and 40 more from Q5's `space`): Q7's lines went to 686.67, while the title —
+  whose top is above the cut — stayed at 538.00. 686.67 − 538.00 = **148.67 pt**.
+- **The cut also tore the title.** Its bottom 0.7 pt (497.3–498.0) moved with the lower slice and drew a
+  2 px green sliver at 677.3, just above "7.".
+- **`space` can only open blank paper.** A cut can never carry printed ink with it, so no amount of
+  moving the title inside the same slice could fix this.
+
+**Fix (v86, baked page).** The 140 pt Q6 needs is now real paper: 420 px (140 pt at 3 px/pt) of white was
+inserted at row 1446 = **482.0 pt**, just above the title's ink, and Q6's `space` was dropped. The title
+and Q7 are then one piece of paper and move together with Q5's cut alone.
+
+| | before | after |
+| --- | --- | --- |
+| page image | 2526 px / 842.00 pt | 2946 px / 982.00 pt |
+| `layout.json` height | 841.92 | **981.92** |
+| title text row | 477.6–498.4 | **617.6–638.4** |
+| Q7 text rows | 505.2 / 524.8 / 543.2 | **645.2 / 664.8 / 683.2** |
+| folio row | 791.3–801.3 | **931.3–941.3** |
+| Q6 region | [66, 273.1, 546, 497.3] + space 140 | **[66, 273.1, 546, 637.3]**, no space |
+| Q7 region | [66, 561.2, 546, 782] | **[66, 701.2, 546, 922]** + space 170 |
+| sheet height in the reader | 1191.92 | **1191.92** (unchanged) |
+
+**Measured on the rendered sheet** (`tools/qa/cz_probe.mjs`, which rebuilds the page's own slicing at
+3 px/pt and scans the ink rows): title ink **662.00–678.00**, Q7 ink top **686.67** → gap **8.67 pt**,
+Q7 where it was before the change, and **no ink anywhere the page image does not put it** (the torn
+sliver is gone). Q6's answer box ends at 477.8 pt, 184 pt above the title, so the room it now owns is
+real paper, not overlap.
+
+Do not re-run `extract_pages.py` for sm05a: it re-renders p04.jpg from the PDF and puts the title back
+at 482.0 with no paper in between.
+
+## Practice 3b (page 10): the frame, then the reveal clip
+
+**The printed frame first.** Its floor rule sat at **768.33**, above the answer's last two lines (the
+`.ln` boxes end at **795.13**), so "∴ The required remainder / = 4x − 16" hung outside it. The frame is a
+PDF `re` rect, so `space` cannot extend it (see §1 of the style guide, page 6's rule): the page was baked
+instead — **110 px (36.67 pt)** of paper inserted at the rule's own row (2305), the old rule moving down
+with it, both side rules extended through the new paper with the same two columns.
+
+| | before | after |
+| --- | --- | --- |
+| box floor | 768.33–768.67 | **805.00–805.33** (+36.67 pt) |
+| answer line-box bottom | 795.13 | 795.13 (unchanged) |
+| floor − answer | −26.8 pt (below the answer) | **+9.87 pt** |
+| side rules | x 35.67–36.0, 563.33–563.67, y 393.0–768.33 | same x, **to 805.00** |
+| folio | 791.3–801.3 (outside) | **828.0–838.0** (outside the new floor) |
+| page height | 841.92 (image 2526 px) | **878.59** (image 2636 px) |
+| `layout.json` p3b region | [140, 437, 512, 782] + space 90 | **[140, 439.5, 512, 804.5]**, no space |
+
+The region top moved 437 → **439.5** for the 8 pt rule: the question's font box ends at 431.2 and its
+ink at **430.67**, so 439.5 is 8.3 / 8.83 pt clear (`guide_check` and `guide_audit` both measure it).
+
+**The clip.** Practice 3b's answer is `printed: true, boxes: []` now; its working moved to `P3B_STEPS`
+(the same eleven steps, byte for byte, that the page used to set) and `guide-p3b.html` draws it with the
+reveal device. Frame = the answer region **372 × 365 pt** → clip **1488 × 1460** (4 px/pt, 12.5 pt type
+= 50 px), block 363.1 pt tall, `topPt: -2.5` so the rows keep the page's baselines. The panel stops at
+**804.5**, 0.5 pt above the frame's bottom rule (805.0–805.33): an opaque panel whose edge sits exactly on
+the rule erases it (measured — the rule disappeared under the panel until the region was shortened).
+
+**Rows, not lines.** The four aligned blocks draw each row as a child of the column's vlist, so the
+device fades **one row** at a time inside a block that is laid out whole: `reveal.js` collects the rows
+(`rowSpans()`) into 11 lines / **17 rows**, and a beat turns on one row. The block's geometry is the
+page's own, so `baseline_probe.mjs sm05a p3b` still compares **11 line boxes** — 0.01 px on every box and
+**0.00 / −0.01 px on all 17 row baselines**.
+
+**Beats** (2.0 s each, 17 beats, **36.00 s / 1080 frames / 755 KB**, poster 51 KB):
+
+| # | t | what lands | beside it |
+| --- | --- | --- | --- |
+| B1 | 0.0 | rows 1+2 together | **yellow band** on row 1 (#ffe14d 0.55) + the printed question's `p(x) is divided by x² − 16` as a page band |
+| B2 | 2.0 | — | `x² − 16` **red** (#e00000 0.42), `ax + b` **green** (#2e9e4f 0.40); the three-line note under row 2 |
+| B3 | 4.0 | row 3 (`∵ When p(x) is divided by x + 4 …`) | |
+| B4 | 6.0 | row 4 (`∴ p(−4) = −32`) | box `Remainder theorem` (106 × 21 pt) |
+| B5 | 8.0 | row 5 (`[(−4)² − 16]q(−4) − 4a + b = −32`) | |
+| B6 | 10.0 | row 6 (`−4a + b = −32 … (1)`) | |
+| B7 | 12.0 | row 7 (`∵ p(x) is divisible by x − 4.`) | box `Divisible → remainder = 0` (141.75 × 21 pt) |
+| B8 | 14.0 | row 8 (`∴ p(4) = 0`) | |
+| B9 | 16.0 | row 9 (`(4² − 16)q(4) + 4a + b = 0`) | |
+| B10 | 18.0 | row 10 (`4a + b = 0 …… (2)`) | |
+| B11 | 20.0 | row 11 (`(1) + (2): 2b = −32`) | |
+| B12 | 22.0 | row 12 (`b = −16`) | |
+| B13 | 24.0 | row 13 (`Substitute b = −16 into (2).`) | |
+| B14 | 26.0 | row 14 (`4a − 16 = 0`) | |
+| B15 | 28.0 | row 15 (`a = 4`) | |
+| B16 | 30.0 | — (a step of its own, 2 s) | `ax + b`, `b = −16`, `a = 4` all **green**, kept to the end |
+| B17 | 32.0 | rows 16+17 as one block | the block **green**, kept; B16's three greens stay |
+
+**The boxes** are tight plain rectangles: black 3.2 px non-scaling rule, **3.5 pt** of paper on every
+side, no corner radius — ink + 7 × 7 pt. Measured: B2 **186.25 × 52.25** at page (147.0, 491.94), B4
+**106 × 21** at (403.69, 519.75), B7 **141.75 × 21** at (305.5, 567.63); padding 3.5/3.55/3.5/3.5 pt on
+B2 (the 0.05 is the JPEG-free `Range` rounding), own overlap **0 px²** on all three. B2's three lines are
+`Remainder degree` (green) `< divisor degree:` (red) / `Quadratic divisor (degree 2)` (red) / `→ Remainder
+= ax + b (degree 1)` (green) — the teacher's colour logic: **divisor red, remainder green**, which is why
+B2's two bands are that way round too (they were swapped in v87 after the teacher saw them). In the third
+line `ax + b` is **maths italic** (`katex.renderToString("ax+b", { output: "html" })` at 1 em, so 12.5 px)
+while the rest of the line stays upright; that made the box 0.75 pt taller (51.5 → 52.25) and left the
+width at 186.25 (line 1 is still the widest). The arrows are `→`, not `->`.
+
+**The question band** is `media[].hints`: **x 221.8–358.0, y 417.8–431.2 pt** (the ink of "p(x) is divided
+by x² − 16", stopping before the full stop at 359.0), #ffe14d at 0.55, in at 0 s, fade **1.7–2.0 s**,
+8.3 pt above the panel; it is a page overlay only (never in the PDF, never on the ink layer) and
+`hint_probe` now walks every band a clip carries.
+
+**QA.** `guide_audit sm05a p3b` exit 0 — 17 rows over 11 lines, one beat each, top to bottom; 17 beats at
+2.00 s; notes in/out inside their beat; own 0 px²; question clearance 8.83 / 11.08 pt; 7 bands, each
+covering its ink, and the four kept bands still at 0.40 on the last frame; 3 boxes each 3.5 pt tight.
+`baseline_probe` 0.01 px; `guide_check p3b` all checks pass (39 including the scrubber, the ink and the
+36.00 s clip); `hint_probe` 9 ok; `check_book` sm05a --shots clean, sm05b clean (2 old warnings — the
+engine gained `data-hint` only); `release_probe` 25/25; `pdf_name_probe` S4 OK; CACHE `ebooks-v87`.
+
+**The bands' colours are measured in the clip, not read off the config** (teacher, 2026-12-02): the audit
+decodes one mp4 frame per band straight to rgb24 and samples inside that band's own rectangle, dropping
+glyph ink and bare paper, then compares the median with the tint the book asks for (`255 − o(255 − c)`
+over white). Measured: `x² − 16` rgb(240,146,146) vs #e00000 @0.42 → rgb(242,148,148), and every green
+rgb(171,214,184) vs #2e9e4f @0.40 → rgb(171,216,185); every band within **Δ 2**. It also reads the italic
+glyphs back out of the note box: `"axb" in KaTeX_Math`.
+
+**Two wording points for the teacher** (the brief's own table disagrees with the key): rows 3 and 7 of
+the key start with **∵** (because), not ∴ — the clip keeps the key's ∵; and the third note line reads
+`→ Remainder = ax + b (degree 1)`, not "Divisor", because line 2 calls the divisor quadratic (degree 2)
+and it is the remainder that must be at most degree 1.
+| 2026-12-02 | The "Challenge Zone" title still sits far above Q7 after the 7 pt crop | The crop was not the cause: Q6's `space: 140` cut at 497.3, inside the title's ink, and moved every line at or below it down 140 pt (plus Q5's 40) while the title stayed — a rendered gap of **148.67 pt** and a 2 px torn sliver of the title's underline at 677.3. Fixed by baking 140 pt of real paper into `pages/p04.jpg` at row 1446 (482.0 pt) and dropping Q6's `space`; page height 841.92 → **981.92**, Q6 region → [66, 273.1, 546, 637.3], Q7 region → [66, 701.2, 546, 922]. Rendered: title ink 662.00–678.00, Q7 ink top **686.67** (unmoved) → gap **8.67 pt**, no stray ink. New `tools/qa/cz_probe.mjs` (measures the rendered sheet, not the image) |
+| 2026-12-02 | Practice 3b: pull the printed frame's floor below the last line, then animate the answer | Frame floor **768.33 → 805.00** (110 px of paper at the old rule's row 2305, side rules extended, folio 791.3 → 828.0, page 841.92 → **878.59**) — the answer's line-box bottom is 795.13, so the floor now clears it by **9.87 pt** and `space: 90` is gone (region [140, 439.5, 512, 804.5]). The answer became the inline clip (`P3B_STEPS`, `printed: true`): 11 lines / **17 rows**, 17 beats × 2 s + 2 s tail = **36.00 s / 1080 frames / 755 KB**, region 372 × 365 pt → 1488 × 1460. Reveal device gained per-row units inside an aligned block, tight black boxes (3.5 pt), colour bands with their own windows (`marks`), and several page hints (`media-hint[data-hint]`); `guide_audit` gained the row/band/box checks (its "p3a" prefix and question-ink table are now per book). QA: audit exit 0 (own 0, 7 bands, 4 kept at 0.40), baseline 0.01 px, `guide_check` p3b all pass, hint_probe 9 ok, check_book both books, release 25/25; CACHE `ebooks-v86` |
+
+| 2026-12-02 | Swap B2's two bands (divisor red, remainder green) and set the note's `ax + b` in maths italic | `x² − 16` **#e00000 @ 0.42** and `ax + b` **#2e9e4f @ 0.40** (B16/B17 unchanged, the note's own words unchanged — the bands now agree with the note: divisor red, remainder green). Line 3 of the note is `→ Remainder = ` + KaTeX `ax+b` at 1 em (12.5 px) + ` (degree 1)`, so a/x/b are italic in KaTeX_Math and the words stay upright; the tighter maths made the box **52.25 pt tall** (was 51.5) with the same 186.25 width, 3.5 pt padding on all four sides, own overlap 0. The clip was re-rendered: 36.00 s / 1080 frames / 774 401 B, poster 52 451 B, timeline and geometry untouched. `guide_audit` gained a **pixel sampler**: it decodes one frame per band from the mp4 (ffmpeg → rgb24) and compares the sampled median with `255 − o(255 − c)` — `x²−16` rgb(240,146,146) vs 242,148,148 and every green 171,214,184 vs 171,216,185, Δ 2 — plus an italic read-back (`"axb" in KaTeX_Math`). QA: audit exit 0, baseline 0.01 px, `guide_check` p3b and p1/q2/q4/p3a all pass, hint/cloud/cz probes OK, `check_book` both books, release 25/25, pdf OK; CACHE `ebooks-v87` |
+
+| 2026-12-02 | Every teaching animation must show **nothing** in its panel before play — only the play button and the scrubber; loading page 10 already showed `Let p(x) = (x² − 16)q(x) + ax + b` and page 2 the division's first line. Engine-level, one layer for all five clips, no mp4 to re-render | `engine/viewer/media.js` + `engine/styles.css` add a white `div.media-curtain` to every panel: exactly the video's rect (four edges within 0.6 px), `pointer-events: none`, `z-index: 0` painted after the video and before the ink canvases (which are later siblings of the overlay); the scrubber (z 5) and the play button (z 6) stay above it. Lifted for good by the first `play` or any seek past 0.01 s (`syncBar`) and never brought back by 0 or a replay; a reload is a fresh visit. `export.js` never draws a panel and a `@media print` rule hides the curtain, so the poster prints as before; the mp4s, posters, stages and timelines are untouched. Non-white px inside each panel at rest, before → after: **p1 11 053 → 0**, **q2 8 302 → 0**, **q4 9 845 → 0**, **p3a 9 755 → 0**, **p3b 17 854 → 0**; after a real click on ▶ the same rectangle carries **15 453 / 19 827 / 16 002 / 54 916 / 58 117** non-white px. `guide_check` gained the at-rest pixel reader, the control counts (p3b at rest: 4 754 track + 738 thumb + 1 758 button px), the fresh-visit ink-above-curtain proof (1 234–1 787 dark px) and a real-pointer play test; it now reaches the clip's page through the thumbnails (one next-page click only ever served page 2). QA: `guide_check` p1/q2/q4/p3a/p3b all pass, `guide_audit` all five exit 0, `baseline_probe` 0.01 px, hint/cloud/cz probes OK, `check_book` sm05a --shots clean, sm05b clean (2 old warnings), `release_probe` 25/25 with `?v=ebooks-v88`, `pdf_name_probe` S4 OK; reader build tag **v88**; CACHE `ebooks-v88`. Contact sheet `reference/guide-stills/sm05a-idle-vs-play-v88.png` |
 
 
 ## Known warnings

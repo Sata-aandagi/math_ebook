@@ -52,12 +52,71 @@ export function addMedia(pageNo, overlay) {
       button.setAttribute("aria-label", what);
     };
     label("▶", title);
-    video.addEventListener("play", () => { box.classList.add("playing"); label("❚❚", "Pause the animation"); });
+    /* A panel that has never been played shows nothing but its controls
+       (teacher, 2026-12-02). The poster is the clip's LAST frame, so without a
+       cover the answer was already on show before the play button was pressed.
+       The curtain is exactly the video's rectangle, white, painted after the
+       video (same z-index 0) and before the ink canvases, which are LATER
+       SIBLINGS of the overlay this panel lives in; it takes no pointer events,
+       so the pen still draws and the button and scrubber still work. It lifts
+       for good the first time the clip is played or seeked away from 0 and
+       never comes back — dragging to 0 must not blank the panel again. */
+    const curtain = document.createElement("div");
+    curtain.className = "media-curtain";
+    curtain.setAttribute("aria-hidden", "true");
+    const lift = () => { box.classList.add("media-started"); };
+    video.addEventListener("play", () => { box.classList.add("playing"); lift(); label("❚❚", "Pause the animation"); });
     video.addEventListener("pause", () => {
       box.classList.remove("playing");
       label(video.ended ? "↻" : "▶", video.ended ? "Replay the animation" : "Resume the animation");
     });
-    box.append(video, button);
+    box.append(video, curtain, button);
+
+    /* ---------- the hints ---------- */
+    /* Printed ink that lights up with the clip: a colour band in page points over
+       the words a beat is about (teacher, 2026-12-02 — the printed question line
+       is above the panel, so the clip itself cannot light it). The band lives in
+       the page's overlay: above the paper, below the ink layer, and never part of
+       the PDF export, which draws the page image, the answers and the strokes
+       only. Its opacity follows the clip's own clock, so pause, seek and the
+       scrubber all keep it on the right frame; once its fade is over it is gone
+       from the page (visibility hidden) and comes back only if the clip is sought
+       back into its window. */
+    /* A clip may carry several bands (teacher, 2026-12-02): each keeps its own
+       window and carries its index, so the QA probe can walk them all. */
+    const hints = (item.hints || []).map((hint, k) => {
+      const [hx0, hy0, hx1, hy1] = hint.at;
+      const node = document.createElement("div");
+      node.className = "media-hint";
+      node.dataset.media = String(n);
+      node.dataset.hint = String(k);
+      Object.assign(node.style, {
+        left: `${hx0}px`,
+        top: `${hy0}px`,
+        width: `${hx1 - hx0}px`,
+        height: `${hy1 - hy0}px`,
+        background: hint.color || "#e00000",
+      });
+      overlay.append(node);
+      return { node, from: hint.from ?? 0, fade: hint.fade || null, max: hint.opacity ?? 0.42 };
+    });
+    const paintHints = () => {
+      if (!hints.length) return;
+      const t = video.currentTime || 0;
+      /* At rest on frame 0 the page is still the printed page: no band until the
+         clip has started (or been seeked into). */
+      const started = !video.paused || t > 0.02;
+      for (const h of hints) {
+        let o = started && t >= h.from ? h.max : 0;
+        if (h.fade) {
+          const [f0, f1] = h.fade;
+          const k = Math.min(1, Math.max(0, (t - f0) / Math.max(0.001, f1 - f0)));
+          o *= 1 - k;
+        }
+        h.node.style.opacity = String(o.toFixed(3));
+        h.node.style.visibility = o > 0.002 ? "visible" : "hidden";
+      }
+    };
 
     /* ---------- the scrubber ---------- */
     const scr = item.scrub || {};
@@ -77,7 +136,11 @@ export function addMedia(pageNo, overlay) {
     bar.title = "Drag to seek within the animation";
     bar.setAttribute("aria-label", "Position in the animation");
     const syncBar = () => {
+      /* A seek before the first play must lift the curtain too: the clip's
+         own clock is the one thing that proves the reader is looking at it. */
+      if (video.currentTime > 0.01) lift();
       if (video.duration) bar.value = String(Math.round((video.currentTime / video.duration) * 1000));
+      paintHints();
     };
     let raf = 0;
     const tick = () => {

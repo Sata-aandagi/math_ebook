@@ -16,6 +16,17 @@ These rules make every book look and read like the teacher's own notes. Each one
 - **When space is short:** shrink the text, then drop number lines, and only then continue on an extra sheet. Accept 70 % text on dense MC pages; avoid going below about 62 %.
 - **Side reasons are plain text.** `m(tex, reason)` and `t(text, reason)` print the reason exactly as written: no `$…$`, no TeX command, and no maths-only token such as `u_x`. Write words — "horizontal speed is constant", not `x = u_x t`. A long `\therefore …` sentence is a `t()` line, never `m()`.
 - **A `space` cut never crosses ink.** It falls on a measured blank row, and every region stays above the printed footer; see "Answer space and page cuts" in [02-book-format.md](02-book-format.md).
+- **A cut moves paper, never ink — check what sits *between* two regions** (sm05a page 4, 2026-12-02). A
+  region's bottom edge is where its `space` opens, and everything at or below that row moves down while
+  anything printed above it stays. When a heading for the *next* question stands just above such a cut
+  (the "Challenge Zone" title reached 498.0 while Q6's cut was at 497.3), the heading is left behind: the
+  two questions end up 148.67 pt apart instead of 8.67, and the 0.7 pt of the heading's own underline
+  below the cut is carried away as a stray sliver. Moving the heading inside the same slice cannot fix
+  it, and neither can a smaller crop. The fix is the one in the bullet above — **bake the room into the
+  page and drop the `space`**: insert the blank band where the room is needed (just above the heading),
+  let the page grow, and shift every region, anchor and text row below it by the same amount. Verify on
+  the **rendered sheet**, not the image: `node tools/qa/cz_probe.mjs sm05a` rebuilds the page's slicing at
+  3 px/pt and reports the ink gap and any ink the page image does not have.
 - **Answer space printed inside a frame.** When the page prints a frame around the answer space
   (Practice 1, Practice 2 and Section 2's Practice 2 on sm05b) and the teacher's working is taller
   than that frame, keep the answer box **scrolling** inside its region. Do not open `space` there:
@@ -365,6 +376,16 @@ scrubber — and a guide never adds widgets, captions, music or a caption strip.
 - **The poster is frame 0: the plain sum, before it starts.** A solution region should read as "the
   sum is here, press play"; the answer arrives with the animation, not on the poster. (For an old-style
   summary panel the poster was the last frame; that is not this delivery.)
+- **A panel at rest shows its controls and nothing else (engine, 2026-12-02).** A clip that starts from
+  an empty panel paints its first step on frame 0, and the poster is the *last* frame, so a page that
+  was never played already showed the answer's first line. `engine/viewer/media.js` now puts a white
+  `.media-curtain` on every `media` panel: exactly the video's rectangle, `pointer-events: none`, above
+  the video (`z-index: 0`, painted after it) and under the ink canvases, which are later siblings of the
+  overlay. The play button (z 6) and the scrubber (z 5) stay above it. It lifts for good on the first
+  `play` or on any seek past 0.01 s, and a return to 0 or a replay never brings it back; a reload is a
+  fresh visit and covers the panel again. The PDF never draws a panel and a print rule hides the
+  curtain, so nothing in the stage, the mp4 or the poster changes — **do not re-render a clip for this**.
+  Keep `z-index: 0` on the curtain: a positive z-index would paint it over the reader's ink.
 - **One scale for every part, and it is 1:1.** The type never changes size between (a) and (b). Measure
   **after `document.fonts.ready`**: before the KaTeX fonts load the fallback glyphs are ≈ 7 % narrower,
   so a width taken too early comes out wrong (221.7 pt instead of 237.8 pt on sm05a p1) and the columns
@@ -568,27 +589,73 @@ is `books/sm05a/media/reveal.js` + `reveal.css`; a page is thin (`guide-p3a.html
   In with their beat and out before the next unless kept to the end. A note may cover finished rows but
   never the step it belongs to: the audit reports `own` in px² against the *visible rows* (not the line's
   whole box) and requires 0.
-- **The cloud** (p3a only, so far) is **one smooth closed Bézier loop** — not a union of circles, and not a
-  rounded rectangle. The teacher rejected the circle union (2026-12-01) because where two circles meet
-  there is always a cusp: three V's along the top and three under the bottom, so the bubble read as "a
-  string of circles". The outline is 24 points — four bumps over the top (the middle one biggest), a big
-  arc down each side, two shallow bumps under the bottom — joined as **centripetal** Catmull-Rom
-  (`alpha = 0.5`; the uniform form overshoots and can loop back where the points are unevenly spaced,
-  which a bumpy outline always is). Centripetal CR puts the two control points of every join on one line,
-  so the loop is tangent-continuous by construction: no corner anywhere. `cloudPath()` samples the loop
-  once, fits its bbox to `CLOUD_SPACE` (205 × 80) and emits one `M…C…Z`; the shrink is a `scale()` of that
-  same path (the same cloud at 106 × 48), the `#1a1a1a` edge is 3.2 stage px ≈ 1 page px held by
-  `vector-effect: non-scaling-stroke`, and the text sits in `.cloud-clip` so half an edge may paint
-  outside the bubble but no letter can. **No dots and no tail**: the bubble is the whole pointer. It takes
-  its full three-line size from the first line on (the next lines fill it; it never grows), then shrinks
-  once (1 s) to its last line and stays. The gate is `node tools/qa/cloud_path_probe.mjs sm05a`: the
-  tangent jump at every join (≤ 1°; p3a 0.0125°), the turning along the path every 0.35 pt (≤ 30°; p3a
-  worst 5.91°), the path's bbox against the box (gap 0.00 pt) and the rendered ink (687 × 270 px for a
-  683.7 × 266.7 px box). "It fills the box" alone is not enough — a cusped outline fills it too.
+- **The bubble** (p3a only, so far) is **a plain rectangle that hugs its text** — no cloud, no rounded
+  corners (teacher, 2026-12-02, after two rejected cloud shapes: a union of circles cusps at every join, a
+  smooth Bézier outline still did not read as a cloud, and a nearly-half-circle rounded rect was the last
+  stop before this). A single SVG `rect` with **no rx/ry**, white fill, **pure black `#000` edge**, 3.2
+  stage px ≈ 1 page px held by `vector-effect: non-scaling-stroke` (the same width after the shrink). The
+  rect is drawn **half an edge inside the box**, so its ink is exactly the box. `buildCloud()` measures
+  every line's ink with a `Range`, then makes the box **the union of that ink plus `CLOUD_PAD_PT` = 3.5 pt
+  on every side**, and moves the node so the words keep their place on the page while the box closes in
+  around them (p3a: 192.02 × 52.80 pt for the three lines, 97.00 × 20.80 pt once shrunk to the last line —
+  3.50 pt of padding on all four sides in both states, nothing empty inside). Each line's top is stored
+  from the same measurement, so the shrink lifts the last line into the small box exactly. The text lives
+  in `.cloud-clip`. The bubble takes its full three-line size from the first line on (the next lines fill
+  it; it never grows), then shrinks once (1 s) to its last line and stays. Gate:
+  `node tools/qa/cloud_path_probe.mjs sm05a` — no corner radius; black 3.2 px non-scaling edge; the box is
+  the ink + 2 × pad in **both** states; the ink equals the box; and the marker band of the first beat
+  covers the working's first row from `f(x)` to its last term.
+- **A beat may start with highlights instead of the bubble.** p3a's first beat lights the line it is
+  about: a **blue marker band inside the clip** (`reveal.js` `highlight: { row, sel, pad }`, measured from
+  the row's own ink so it sits on the words) and a **red band on the printed page** for words outside the
+  frame (`book.json` `media[].hints` → `.media-hint`, driven by the same clip clock in `media.js`). Both
+  leave with the bubble's shrink. The page band is a page-overlay element: above the paper, below the ink
+  layer, hidden at rest on frame 0, and never drawn by the PDF export. `cloud: { delay: 2.0 }` holds the
+  bubble back one beat so the highlights get their own beat; the working's beats then start at 9 s.
 - **A reveal beat is 2.0 s** (Chief, 2026-12-01), not the 3.0 s of a division callout: there is one new
   line to read per beat and nothing moves. The audit reads the constant from `GUIDE.beat`, so a page that
   changes it changes the band too.
+- **A beat may reveal one row of an aligned block** (sm05a p3b, 2026-12-02). An answer built from
+  `eqSym`/`eqBlock` blocks is 11 lines but 17 rows, and the brief gives each row its own 2 s beat. Do
+  **not** split the block into separate `.ln` rows: the array's tight row pitch (17.9 pt) and its aligned
+  "=" columns are the page's, and a free-standing row at the reader's normal pitch (23.6 pt) both moves
+  the ink and makes 17 rows too tall for the region (401 pt against 368). Instead draw the block whole and
+  fade its rows: `rowSpans()` collects each column's vlist rows, a beat names `{ rows: [line], sub: k }`,
+  and the line's own opacity stays 1. `baseline_probe` then still compares the 11 line boxes (p3b: 0.01 px)
+  and the 17 row baselines (0.00/−0.01 px), and the audit counts **rows**, allowing two rows on one beat
+  only when that beat lists two lines (p3b B1 and B17).
+- **Colour bands with their own windows** (`marks`, p3b): each band is a `.mark` in the behind layer, sized
+  from the ink of a `\htmlClass` span (`{ row, sel }`), from one row of a block (`{ row, sub }`) or from a
+  group of lines (`{ rows: [9, 10] }`). Windows are absolute seconds (`from`/`to`); a band whose `to`
+  reaches the last frame stays. The audit reports every window, checks each band covers its ink and stays
+  in frame, and re-renders the last frame to prove the kept bands are still at their opacity — the check
+  that a later beat did not clear them (p3b: the three B16 greens and the B17 block, all 0.40 at 36 s).
+  **The colours are proved from the clip's pixels, not from the config**: one frame per band is decoded
+  out of the mp4 (ffmpeg → `rgb24`) and the band's own rectangle sampled — glyph ink and bare paper
+  dropped, the median compared with `255 − o(255 − c)` over white (p3b: red rgb(240,146,146) vs
+  242,148,148; every green 171,214,184 vs 171,216,185, Δ 2). Ask which colour is the *divisor* and which
+  the *remainder* before setting it: the teacher's logic is **divisor red, remainder green** (p3b's two
+  B2 bands were the other way round first and had to be swapped, 2026-12-02). A note box's `ax + b` is
+  set in the maths italic (`katex.renderToString("ax+b", { output: "html" })` at `font-size: 1em`, so
+  the book's 12.5 px), and the audit reads the italic glyphs back (`"axb" in KaTeX_Math`).
+- **Tight plain boxes for a label** (p3b): the same rectangle as the bubble — no radius, pure black 3.2 px
+  non-scaling rule, **3.5 pt** of paper on every side, the box's ink measured from a `Range` over each
+  line so a three-line note with coloured words is hugged whole. `note: { kind: "box", lines: [...] }`, one
+  html string per line, `.cg`/`.cr` for the green/red words. Placement is `side: "right"` (its height
+  centred on the anchor row's ink) or `side: "below"` (top 8 pt under the anchor's ink); a box that would
+  leave the frame is pulled back and the shift recorded, never silently resized. The audit prints each
+  box's rect, its four paddings and its lines' words with their colours.
+- **A clip may carry several page bands** (p3b): `media[].hints` is a list and every entry keeps its own
+  window; each `.media-hint` carries `data-hint="k"` so `tools/qa/hint_probe.mjs` walks them all. The band
+  must stop before the panel's top row (p3b: bottom 431.2, panel 439.5 — 8.3 pt) and before the printed
+  full stop (the words to 357.3, the band to 358.0, the stop at 359.0).
+- **The panel's top is a rule, and it can force the region down.** `guide_check` requires
+  `region[1] >= (question font-box bottom) + 8`; p3b's question box ends at 431.2, so the region had to move
+  437 → **439.5** (8.83 pt under the ink 430.67) and the block is drawn at `topPt: -2.5` to keep the page's
+  baselines. Do this before rendering: the clip's `topPt` and the region are one decision.
 - **The audit** (`tools/qa/guide_audit.mjs`) branches on `GUIDE.device === "reveal"` and checks: every
-  line revealed exactly once in order, every beat at the stated constant, notes in and out with their
-  beat, the cloud's line spacing and its one shrink, zero own-overlap, nothing off-frame, and the 8 pt
-  clearance from the question's ink.
+  line revealed exactly once in order (or every row, when the stage turns on rows), every beat at the
+  stated constant, notes in and out with their beat, the cloud's line spacing and its one shrink, zero
+  own-overlap, nothing off-frame, the bands and their kept windows, each tight box's 3.5 pt, and the 8 pt
+  clearance from the question's ink. Its question-ink table is keyed by question id — add a new question
+  there, or the clearance check silently compares against `undefined`.

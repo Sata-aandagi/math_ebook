@@ -32,6 +32,36 @@ flowchart TD
 
 Everything on a sheet uses PDF points (595.32 × 841.92 for A4), the same units as `layout.json`, so overlays line up with the page image at any zoom. Strokes are also saved in points, so ink stays aligned after rotation or a zoom change.
 
+## An animation panel shows nothing before it is played
+
+A `media` panel used to show its poster at rest, and the poster is the clip's **last** frame — but a clip that
+starts from an empty panel (p1's division, p3b's `Let p(x) = …`) painted its first step on frame 0, so the answer
+was on show before the play button was pressed (teacher, 2026-12-02).
+
+`engine/viewer/media.js` now puts a white `div.media-curtain` inside every panel, before the button and the
+scrubber in DOM order:
+
+- **The video's own rectangle, not the region's.** `inset: 0` on the panel, which is exactly the video's box
+  (`width/height: 100%`, `object-fit: fill`), so there is never a margin of poster round the edge. Measured:
+  edges within 0.6 px of the video's `getBoundingClientRect()` on all five sm05a clips.
+- **z-order: video < curtain < ink < scrubber < play.** The video and the curtain both carry `z-index: 0`, and the
+  curtain is painted after the video (DOM order); the ink canvases are later siblings of the `.overlay` the panel
+  lives in, so they paint above both; the scrubber (`5`) and the play button (`6`) are positive z-index and paint
+  above everything, as before. Do **not** give the curtain `z-index: 1` — a positive z-index would lift it above
+  the z-index:auto ink canvases and hide the reader's strokes.
+- **`pointer-events: none`**, so the pen still draws over it and the controls still take the tap.
+- **Lifted for good on the first `play`, or on any seek past 0.01 s** (`syncBar`, which runs on `timeupdate`,
+  `seeked` and `loadedmetadata`). The class `.media-started` then sets `visibility: hidden`; a return to 0, a
+  replay, or a pause never brings it back. A reload is a fresh visit and covers the panel again.
+- **Nothing in the clip changes.** The poster stays (it is behind the curtain), so no mp4 is re-rendered for this.
+- **Out of the PDF and out of print.** `export/export.js` paints the page image, the `.abox` lines, the marked
+  answers and the strokes only, so a panel never reaches the export; the browser's own print gets the poster back
+  through `@media print { .media-curtain { display: none !important } }`.
+- Page hints (`.media-hint`) already wait for the first play (`paintHints`), so they are off while the curtain is
+  up and the curtain does not need to know about them.
+
+`guide_check` measures this in painted pixels, not in settings (§2.2 of [04-qa-and-release.md](04-qa-and-release.md)).
+
 ## Storage on the device
 
 | Key | Where | Contents |

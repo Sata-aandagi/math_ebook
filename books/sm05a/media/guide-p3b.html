@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SM05 (A) — Practice 3b solution (inline)</title>
+<!--
+  The stage behind books/sm05a/media/guide-p3b.mp4 — the reveal device (reveal.js),
+  seventeen rows over eleven lines.
+
+  The frame is Practice 3b's answer area, [140, 439.5, 512, 804.5] pt = 372 × 365 pt,
+  at 1488 × 1460 px: 372 pt of page is 1488 px, so the book's 12.5 pt type is
+  50 px and nothing is scaled. The panel starts 2.5 pt below the answer block's own
+  top (topPt = -2.5), so every line still sits where the printed answer set it.
+
+  The working is the page's own tex (P3B_STEPS), so the four aligned blocks keep
+  their column geometry and each of the seventeen rows is a beat of its own: the
+  device fades in one row of a block, not the block.
+
+  The beats (2 s each):
+    B1  rows 1-2 together; the first line lights yellow and the printed question's
+        "p(x) is divided by x^2 - 16" lights on the page (book.json media[].hints)
+    B2  x^2 - 16 green, ax + b red, and the three-line note under row 2
+    B3  the remainder-theorem sentence
+    B4  p(-4) = -32                     + "Remainder theorem"
+    B5  [(-4)^2-16]q(-4)-4a+b = -32
+    B6  -4a+b = -32 ... (1)
+    B7  "p(x) is divisible by x-4"      + "Divisible -> remainder = 0"
+    B8  p(4) = 0
+    B9  (4^2-16)q(4)+4a+b = 0
+    B10 4a+b = 0 ... (2)
+    B11 (1)+(2): 2b = -32   B12 b = -16
+    B13 Substitute b = -16 into (2).
+    B14 4a-16 = 0           B15 a = 4
+    B16 no new row: the three knowns go green (ax+b, b=-16, a=4) and stay
+    B17 the last block (The required remainder / = 4x-16) as one, green
+  No leader and no arrow anywhere: the two boxes sit right of their own row and the
+  note sits under the line it explains.
+-->
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="reveal.css">
+<style>
+  html, body { width: 1488px; height: 1460px; }
+  #stage, #camera, .scene { width: 1488px; height: 1460px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../../vendor/katex/katex.min.js"></script>
+<script type="module">
+import { P3B_STEPS } from "../solutions.js";
+import { boot } from "./reveal.js";
+
+/* The page's own tex, with the two spans of the first line named so the colour
+   bands can find them. Nothing else about the step changes. */
+const steps = JSON.parse(JSON.stringify(P3B_STEPS[0]));
+steps.steps[0].t = steps.steps[0].t
+  .replace("x^2-16", String.raw`\htmlClass{mk-x2}{x^2-16}`)
+  .replace("ax+b", String.raw`\htmlClass{mk-axb}{ax+b}`);
+
+const END = 999;                                  /* a band that stays to the last frame */
+
+boot({
+  id: "p3b",
+  region: [372, 365],
+  at: [140, 439.5],
+  width: 1488,
+  height: 1460,
+  topPt: -2.5,
+  leftPt: 0,
+  beat: 2.0,
+  tail: 2.0,
+  steps: steps,
+  marks: [
+    { label: "row 1 yellow", rows: [0], color: "#ffe14d", opacity: 0.55, from: 0, to: 2.0, pad: 1.0, padY: 0.6 },
+    { label: "x^2-16 red", row: 0, sel: ".mk-x2", color: "#e00000", opacity: 0.42, from: 2.0, to: 4.0 },
+    { label: "ax+b green", row: 0, sel: ".mk-axb", color: "#2e9e4f", opacity: 0.40, from: 2.0, to: 4.0 },
+    { label: "ax+b green", row: 0, sel: ".mk-axb", color: "#2e9e4f", opacity: 0.40, from: 30.0, to: END },
+    { label: "b=-16 green", row: 6, sub: 1, color: "#2e9e4f", opacity: 0.40, from: 30.0, to: END },
+    { label: "a=4 green", row: 8, sub: 1, color: "#2e9e4f", opacity: 0.40, from: 30.0, to: END },
+    { label: "conclusion green", rows: [9, 10], color: "#2e9e4f", opacity: 0.40, from: 32.0, to: END, pad: 1.2, padY: 0.6 },
+  ],
+  beats: [
+    { rows: [0, 1] },
+    {
+      rows: [1],
+      note: {
+        kind: "box", anchor: { row: 1 }, side: "below",
+        lines: [
+          { html: '<span class="cg">Remainder degree</span> &lt; <span class="cr">divisor degree:</span>' },
+          { html: '<span class="cr">Quadratic divisor (degree 2)</span>' },
+          /* "ax + b" is set in the book's maths italic, the rest of the line upright:
+             the note names the remainder's form, so the variables are typeset as
+             variables. `output: "html"` keeps the line's textContent clean. */
+          { html: `<span class="cg">&rarr; Remainder = ${window.katex.renderToString("ax+b", { throwOnError: false, output: "html" })} (degree 1)</span>` },
+        ],
+      },
+    },
+    { rows: [2] },
+    { rows: [3], sub: 0, note: { kind: "box", anchor: { row: 3, sub: 0 }, side: "right", lines: [{ html: "Remainder theorem" }] } },
+    { rows: [3], sub: 1 },
+    { rows: [3], sub: 2 },
+    { rows: [4], note: { kind: "box", anchor: { row: 4 }, side: "right", lines: [{ html: "Divisible &rarr; remainder = 0" }] } },
+    { rows: [5], sub: 0 },
+    { rows: [5], sub: 1 },
+    { rows: [5], sub: 2 },
+    { rows: [6], sub: 0 },
+    { rows: [6], sub: 1 },
+    { rows: [7] },
+    { rows: [8], sub: 0 },
+    { rows: [8], sub: 1 },
+    { rows: [] },
+    { rows: [9, 10] },
+  ],
+});
+</script>
+</body>
+</html>

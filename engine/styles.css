@@ -191,11 +191,40 @@ body[data-mode="laser"] #viewport { cursor: crosshair; }
 /* ---------- animated summary panels ---------- */
 
 .media { position: absolute; background: #fff; pointer-events: none; }
+/* A hint with the clip: printed ink that lights up in step with the animation
+   (book.json "media[].hints"). It sits in the page's overlay, so it is above the
+   paper and under the ink layer; multiply keeps the printed words readable under
+   the colour, and nothing that exports (export.js draws the page image, the .abox
+   lines, the marked answers and the strokes) ever sees it. */
+.media-hint {
+  position: absolute;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  border-radius: 1px;
+  opacity: 0;
+  visibility: hidden;
+}
 /* The video is a compositing layer of its own in some browsers; an explicit
    z-index: 0 keeps it in the panel's own stacking context so the controls
    below can be painted above it (they used not to be, on one teacher's
    machine — the scrubber was there and invisible). */
 .media video { display: block; width: 100%; height: 100%; object-fit: fill; background: #fff; position: relative; z-index: 0; }
+/* The idle curtain (teacher, 2026-12-02): a panel that has never been played
+   shows its controls and nothing else. The poster is the clip's LAST frame, so
+   the answer's first step used to be on show before the play button was pressed.
+   Exactly the video's rectangle; same z-index 0 as the video, painted after it
+   (DOM order), and before the ink canvases, which are later siblings of the
+   panel's overlay parent — so a stroke still reads above the curtain.
+   pointer-events: none keeps the pen drawing and the controls clickable.
+   media.js lifts it for good on the first play or seek (class .media-started). */
+.media-curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: #fff;
+  pointer-events: none;
+}
+.media.media-started .media-curtain { visibility: hidden; }
 /* Sits on the panel's top-right corner so it never covers the panel's own labels;
    media.js moves it in when that corner is close to the page edge. */
 .media-play {
@@ -960,6 +989,8 @@ body.present .toolbar.dock-bottom { bottom: calc(76px + env(safe-area-inset-bott
 
 @media print {
   .topbar, .bar-show, .toolbar, .sidebar, .drawer, .gd-modal, .toast, .ctl, .qa-bar, .rev, .ink-sel, .sel-menu, .presenter, .pencil-hover { display: none !important; }
+  /* Printing a page keeps the poster it printed before this curtain existed. */
+  .media-curtain { display: none !important; }
   html, body { overflow: visible; height: auto; background: #fff; }
   #viewport { position: static; overflow: visible; }
   #world { transform: none !important; position: static; width: auto !important; height: auto !important; }

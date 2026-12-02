@@ -57,7 +57,10 @@ export function boot(spec) {
      bubble's first line and the next line is a beat away; the last line holds one
      beat, then the bubble shrinks (1 s) and the working carries on. */
   const CLOUD_DIR = spec.cloud ? (spec.cloud.lineDur ?? BEAT) : 0;
-  const CLOUD_END = spec.cloud ? spec.cloud.lines.length * CLOUD_DIR + 1.0 : BEAT;
+  /* The bubble may start a beat or two after row 1, when the first beat has
+     other work to do (p3a: the highlights, teacher 2026-12-02). */
+  const CLOUD_DELAY = spec.cloud ? (spec.cloud.delay ?? 0) : 0;
+  const CLOUD_END = spec.cloud ? CLOUD_DELAY + spec.cloud.lines.length * CLOUD_DIR + 1.0 : BEAT;
   const DUR = CLOUD_END + (spec.beats.length - 1) * BEAT + TAIL;
 
   const stage = document.getElementById("stage");
@@ -72,6 +75,13 @@ export function boot(spec) {
   stage.append(camera);
 
   const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  /** A rect in stage px -> page points inside the frame. */
+  const rectPt = (r) => (r ? {
+    left: +(r.left / PT).toFixed(2), top: +(r.top / PT).toFixed(2),
+    right: +(r.right / PT).toFixed(2), bottom: +(r.bottom / PT).toFixed(2),
+    w: +((r.right - r.left) / PT).toFixed(2), h: +((r.bottom - r.top) / PT).toFixed(2),
+  } : null);
 
   function el(tag, cls) {
     const node = document.createElement(tag);
@@ -89,7 +99,7 @@ export function boot(spec) {
       const b = tex.indexOf("$", a + 1);
       if (b < 0) { out.push(esc(tex.slice(i))); break; }
       out.push(esc(tex.slice(i, a)));
-      out.push(K().renderToString(tex.slice(a + 1, b), { throwOnError: false, displayMode: false }));
+      out.push(K().renderToString(tex.slice(a + 1, b), { throwOnError: false, displayMode: false, trust: () => true }));
       i = b + 1;
     }
     return out.join("");
@@ -110,6 +120,47 @@ export function boot(spec) {
     .join("");
   area.append(box);
   const rows = [...box.querySelectorAll(".ln")];
+
+  /* --------------------------------------------------------------- the units --- */
+  /** The rows inside one line. An aligned array draws each of its rows as a child
+      of the column's vlist, and each carries its own strut (the phantom that sets
+      the row's height). A line with a one-row array, or with no array at all, is a
+      single row. p3b reveals the rows of its four aligned blocks one at a time, so
+      the unit of a beat is a row — but the line keeps the page's own geometry,
+      because the block is drawn whole and only the rows' opacity changes. */
+  function rowSpans(ln) {
+    const table = ln.querySelector(".mtable");
+    if (!table) return null;
+    const cols = [...table.children].filter((c) => /^col-align-/.test(String(c.className || "")));
+    const per = cols.map((col) => {
+      const vlist = col.querySelector(".vlist-t > .vlist-r > .vlist") || col.querySelector(".vlist");
+      return vlist ? [...vlist.children].filter((ch) => ch.querySelector(":scope > .pstrut")) : [];
+    });
+    const n = Math.max(0, ...per.map((c) => c.length));
+    if (n < 2) return null;
+    return [...Array(n).keys()].map((k) => per.map((c) => c[k]).filter(Boolean));
+  }
+
+  const units = [];
+  rows.forEach((ln, i) => {
+    const spans = rowSpans(ln);
+    if (spans) spans.forEach((sp, k) => units.push({ line: i, sub: k, spans: sp, index: units.length }));
+    else units.push({ line: i, sub: null, spans: null, index: units.length });
+  });
+  for (const u of units) if (u.spans) for (const s of u.spans) s.style.opacity = "0";
+
+  /** The units a beat turns on: the named rows, or every row of the line. */
+  function unitsOf(b) {
+    const out = [];
+    for (const line of b.rows) {
+      for (const u of units) {
+        if (u.line !== line) continue;
+        if (b.sub != null && u.sub !== b.sub) continue;
+        out.push(u.index);
+      }
+    }
+    return out;
+  }
 
   /* ---------------------------------------------------------------- geometry --- */
   /** A row's ink band: its line box without the padding .ln adds for the review
@@ -212,9 +263,10 @@ export function boot(spec) {
     if (spec.cloud) {
       part.cloud = {
         spec: spec.cloud,
-        at: spec.cloud.lines.map((_, k) => k * CLOUD_DIR),
+        at: spec.cloud.lines.map((_, k) => CLOUD_DELAY + k * CLOUD_DIR),
         dir: CLOUD_DIR,
-        shrinkAt: spec.cloud.lines.length * CLOUD_DIR,
+        delay: CLOUD_DELAY,
+        shrinkAt: CLOUD_DELAY + spec.cloud.lines.length * CLOUD_DIR,
         shrinkDur: 1.0,
       };
       t = part.cloud.shrinkAt + part.cloud.shrinkDur;
@@ -224,9 +276,12 @@ export function boot(spec) {
     for (let i = 1; i < plan.length; i++) { plan[i].start = t; t += BEAT; }
     part.plan = plan;
     part.end = DUR;
-    part.rowAt = new Array(rows.length).fill(NEVER);
-    for (const b of plan) for (const row of b.rows) part.rowAt[row] = b.start;
-    part.rowAt[plan[0].rows[0]] = ALWAYS;
+    part.unitAt = new Array(units.length).fill(NEVER);
+    for (const b of plan) for (const u of unitsOf(b)) part.unitAt[u] = b.start;
+    for (const u of unitsOf(plan[0])) part.unitAt[u] = ALWAYS;
+    /* A multi-row line is one opacity-1 container whose rows are faded in one at a
+       time; a single-row line fades as a whole. */
+    for (const u of units) if (u.sub != null) rows[u.line].style.opacity = "1";
   }
 
   /* --------------------------------------------------------------- annotations --- */
@@ -238,6 +293,58 @@ export function boot(spec) {
     node.querySelector(".t").style.fontSize = `${TYPE_PT * PT}px`;
     if (note.maxW) node.querySelector(".t").style.maxWidth = `${note.maxW * PT}px`;
     front.append(node);
+    return node;
+  }
+
+  /** A tight box: the teacher's plain black rectangle, no round corner, sized to
+      the text's own ink plus 3.5 pt on every side (p3b). The lines are set in the
+      book's 12.5 pt type and may carry coloured words. The node's box IS the ink
+      of the rectangle: the shape sits half an edge inside it. */
+  function buildTightBox(b, i) {
+    const note = b.note;
+    const node = el("div", "nbox");
+    node.id = `box-${i}`;
+    const inner = el("div", "nbox-in");
+    inner.style.fontSize = `${TYPE_PT * PT}px`;
+    for (const line of note.lines) {
+      const d = el("div", "nbl");
+      d.innerHTML = line.html ?? esc(line);
+      inner.append(d);
+    }
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "nbox-shape");
+    node.append(svg, inner);
+    front.append(node);
+    b.node = node;
+    b.inner = inner;
+    /* Where the text inks, relative to the node's own top-left. */
+    const origin = node.getBoundingClientRect();
+    const inks = [...inner.children].map((line) => {
+      const range = document.createRange();
+      range.selectNodeContents(line);
+      const r = range.getBoundingClientRect();
+      return { x0: r.left - origin.left, y0: r.top - origin.top, x1: r.right - origin.left, y1: r.bottom - origin.top };
+    });
+    const ink = {
+      x0: Math.min(...inks.map((i2) => i2.x0)), y0: Math.min(...inks.map((i2) => i2.y0)),
+      x1: Math.max(...inks.map((i2) => i2.x1)), y1: Math.max(...inks.map((i2) => i2.y1)),
+    };
+    const pad = BOX_PAD_PT * PT;
+    inner.style.left = `${pad - ink.x0}px`;
+    inner.style.top = `${pad - ink.y0}px`;
+    b.w = ink.x1 - ink.x0 + 2 * pad;
+    b.h = ink.y1 - ink.y0 + 2 * pad;
+    Object.assign(node.style, { width: `${b.w}px`, height: `${b.h}px` });
+    const half = BOX_EDGE / 2;
+    svg.setAttribute("width", b.w);
+    svg.setAttribute("height", b.h);
+    const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    rect.setAttribute("vector-effect", "non-scaling-stroke");
+    rect.setAttribute("x", half.toFixed(2));
+    rect.setAttribute("y", half.toFixed(2));
+    rect.setAttribute("width", Math.max(1, b.w - 2 * half).toFixed(2));
+    rect.setAttribute("height", Math.max(1, b.h - 2 * half).toFixed(2));
+    svg.append(rect);
     return node;
   }
 
@@ -261,7 +368,16 @@ export function boot(spec) {
         left = (rowsInGroup.length ? rowsInGroup[0].ink.right : r.ink.right) + SIDE_GAP_PT * PT;
       }
       let top;
-      if (note.align === "center") top = (target.top + target.bottom) / 2 - h / 2;
+      if (note.side === "right") {
+        /* Beside the row it names, its own height centred on that row's ink. */
+        left = target.right + SIDE_GAP_PT * PT;
+        top = (target.top + target.bottom) / 2 - h / 2;
+      } else if (note.side === "below") {
+        /* Under the row it names, the box's top edge 8 pt beneath its ink. */
+        top = target.bottom + 8 * PT;
+        left = target.left;
+      }
+      else if (note.align === "center") top = (target.top + target.bottom) / 2 - h / 2;
       else if (note.align === "boundary") {
         /* The box's middle on the top edge of the row it names — the seam between
            that row and the group above it — so it reads as labelling both lines
@@ -284,14 +400,70 @@ export function boot(spec) {
       else if (note.align === "below") top = (part.cloud ? part.cloud.top + part.cloud.h1 : target.bottom) + 8 * PT;
       else if (note.align === "above") top = target.top - 8 * PT - h;
       else top = target.top - 2;
-      if (left + w > WIDTH - 4) left = WIDTH - 4 - w;
-      if (left < 4) left = 4;
-      if (top + h > HEIGHT - 4) top = HEIGHT - 4 - h;
+      if (note.side) {
+        /* A tight box may be wider than the frame's right margin (p3b's two
+           labels sit in a 372 pt column): report it rather than move it, so the
+           audit can fail loudly. Only a box that would leave the frame at all is
+           pulled back in, and that shift is recorded. */
+        if (left + w > WIDTH - 2) { b.shiftX = Number(((WIDTH - 2 - w) - left).toFixed(1)); left = WIDTH - 2 - w; }
+        if (left < 2) { b.shiftX = Number((2 - left).toFixed(1)); left = 2; }
+      } else {
+        if (left + w > WIDTH - 4) left = WIDTH - 4 - w;
+        if (left < 4) left = 4;
+      }
+      if (top + h > HEIGHT - 2) top = HEIGHT - 2 - h;
       if (top < 2) top = 2;
       Object.assign(b.node.style, { left: `${left}px`, top: `${top}px` });
       b.rect = { left, top, right: left + w, bottom: top + h, w, h };
       b.gapPt = Number(((b.rect.top - target.top) / PT).toFixed(2));
     }
+  }
+
+  /** The colour bands on the working's own words (p3b): a span the tex marks with
+      \htmlClass, or one row of an aligned block. Each band has its own window on
+      the clip's clock; a band whose window ends at the last frame stays. */
+  function buildMarks() {
+    part.marks = (spec.marks || []).map((mk, i) => {
+      let ink = null;
+      if (mk.sel) {
+        const ln = part.rows[mk.row ?? 0].ln;
+        const node = ln.querySelector(mk.sel);
+        if (!node) return null;
+        const r = node.getBoundingClientRect();
+        ink = { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+      } else if (mk.sub != null && part.rows[mk.row].subs[mk.sub]) {
+        ink = part.rows[mk.row].subs[mk.sub].ink;
+      } else {
+        const list = (mk.rows || [mk.row]).map((i2) => part.rows[i2]);
+        ink = {
+          left: Math.min(...list.map((r) => r.ink.left)),
+          right: Math.max(...list.map((r) => r.ink.right)),
+          top: Math.min(...list.map((r) => r.ink.top)),
+          bottom: Math.max(...list.map((r) => r.ink.bottom)),
+        };
+      }
+      const s = stage.getBoundingClientRect();
+      const pad = (mk.pad ?? 0.8) * PT;
+      const padY = (mk.padY ?? 0.4) * PT;
+      const node = el("div", "mark");
+      node.dataset.mark = String(i);
+      node.style.background = mk.color;
+      Object.assign(node.style, {
+        left: `${ink.left - s.left - pad}px`,
+        top: `${ink.top - s.top - padY}px`,
+        width: `${ink.right - ink.left + 2 * pad}px`,
+        height: `${ink.bottom - ink.top + 2 * padY}px`,
+        opacity: "0",
+      });
+      behind.append(node);
+      const nr = node.getBoundingClientRect();
+      return {
+        node, from: mk.from ?? 0, to: mk.to ?? DUR, max: mk.opacity ?? 0.4, spec: mk,
+        rect: { left: nr.left, top: nr.top, right: nr.right, bottom: nr.bottom },
+        ink: { left: ink.left, top: ink.top, right: ink.right, bottom: ink.bottom },
+        color: mk.color, label: mk.label || '',
+      };
+    }).filter(Boolean);
   }
 
   function buildCloud() {
@@ -304,143 +476,130 @@ export function boot(spec) {
     svg.setAttribute("class", "cloud-shape");
     node.append(svg);
     c.svg = svg;
-    /* The lines live in their own clipped box: the bubble may paint half an edge
-       outside its box, the text may not. */
+    /* The lines live in their own clipped box, so the text can never leave the
+       rectangle while the box shrinks. */
     const clip = el("div", "cloud-clip");
     node.append(clip);
-    c.lines = c.spec.lines.map((html) => {
+    c.lines = c.spec.lines.map((html, k) => {
       const line = el("div", "cl");
       line.innerHTML = html;
       line.style.fontSize = `${TYPE_PT * PT}px`;
       line.style.height = `${CLOUD_LINE_PT * PT}px`;
       line.style.lineHeight = `${CLOUD_LINE_PT * PT}px`;
       line.style.left = `${CLOUD_PAD_X * PT}px`;
+      line.style.top = `${(CLOUD_PAD_T + k * CLOUD_LINE_PT) * PT}px`;
       clip.append(line);
       return line;
     });
     front.append(node);
-    /* The bubble is drawn at its full three-line size from the first line on
-       (teacher, 2026-12-01) and only shrinks once, to this last line's size. */
-    c.w3 = Math.max(...c.lines.map((line) => line.offsetWidth)) + 2 * CLOUD_PAD_X * PT;
-    c.w1 = c.lines[c.lines.length - 1].offsetWidth + 2 * CLOUD_PAD_X * PT;
-    c.h3 = (CLOUD_PAD_T + c.lines.length * CLOUD_LINE_PT + CLOUD_PAD_B) * PT;
-    c.h1 = (CLOUD_PAD_T + CLOUD_LINE_PT + CLOUD_PAD_B) * PT;
-    c.left = part.rows[0].ink.right + CLOUD_GAP_PT * PT;
-    c.top = 2 * PT;
-    /* One closed path, drawn once in the design points and then scaled into the
-       bubble's current box (so the shrink is a transform, not a redraw). */
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("d", cloudPath());
-    path.setAttribute("vector-effect", "non-scaling-stroke");
+    /* Where the text really inks, line by line. The bubble is then the ink plus
+       CLOUD_PAD_PT on every side — tight, no empty shelf above or below — and the
+       node is moved so the text keeps its place on the page while the box hugs it
+       (teacher, 2026-12-02: a plain rectangle, 3–4 pt of padding). */
+    const origin = node.getBoundingClientRect();
+    const inks = c.lines.map((line) => {
+      const range = document.createRange();
+      range.selectNodeContents(line);
+      const r = range.getBoundingClientRect();
+      return { x0: r.left - origin.left, y0: r.top - origin.top, x1: r.right - origin.left, y1: r.bottom - origin.top };
+    });
+    const inkA = {
+      x0: Math.min(...inks.map((i) => i.x0)), y0: Math.min(...inks.map((i) => i.y0)),
+      x1: Math.max(...inks.map((i) => i.x1)), y1: Math.max(...inks.map((i) => i.y1)),
+    };
+    const inkL = inks[inks.length - 1];
+    const pad = CLOUD_PAD_PT * PT;
+    const shiftX = inkA.x0 - pad;
+    const shiftY = inkA.y0 - pad;
+    c.lines.forEach((line, k) => {
+      line.style.left = `${CLOUD_PAD_X * PT - shiftX}px`;
+      line.style.top = `${(CLOUD_PAD_T + k * CLOUD_LINE_PT) * PT - shiftY}px`;
+    });
+    c.baseTop = c.lines.map((_, k) => (CLOUD_PAD_T + k * CLOUD_LINE_PT) * PT - shiftY);
+    c.lift = inkL.y0 - inkA.y0;                    /* the last line rises this far */
+    c.left = part.rows[0].ink.right + CLOUD_GAP_PT * PT + shiftX;
+    c.top = 2 * PT + shiftY;
+    c.w3 = inkA.x1 - inkA.x0 + 2 * pad;
+    c.h3 = inkA.y1 - inkA.y0 + 2 * pad;
+    c.w1 = inkL.x1 - inkL.x0 + 2 * pad;
+    c.h1 = inkL.y1 - inkL.y0 + 2 * pad;
+    /* A plain rectangle — no corner radius at all — with the edge half outside
+       the box, so its ink is exactly w × h. */
+    const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    rect.setAttribute("vector-effect", "non-scaling-stroke");
     c.group = document.createElementNS("http://www.w3.org/2000/svg", "g");
-    c.group.append(path);
+    c.group.append(rect);
     svg.append(c.group);
-    c.path = path;
+    c.path = rect;
     Object.assign(node.style, { left: `${c.left}px`, top: `${c.top}px`, width: `${c.w3}px`, height: `${c.h3}px` });
     sizeCloud(c, c.w3, c.h3);
   }
 
-  /** Put the bubble's path into a w × h box: the path is drawn in the design
-      points CLOUD_SPACE, so the box is a scale — the same cloud at every size. */
+  /** The marker band on the working's own line (p3a: from "f(x)" to the end of
+      "2(k-39)", which is exactly the KaTeX span of row 1). It goes in the behind
+      layer so the type stays on top of it, and it is measured from the rendered
+      span, so it hugs the ink instead of the line box. */
+  function buildHighlight() {
+    const hl = spec.highlight;
+    if (!hl) return;
+    const row = part.rows[hl.row];
+    const mark = row && row.ln.querySelector(hl.sel || ".katex");
+    if (!mark) return;
+    const r = mark.getBoundingClientRect();
+    const s = stage.getBoundingClientRect();
+    const pad = (hl.pad ?? 1.2) * PT;
+    const node = el("div", "mark");
+    node.id = "mark";
+    /* Across, the band is the span itself (p3a: "f(x)" to the closing bracket of
+       "2(k - 39)"). Up and down it is the row's own ink band, not the taller
+       KaTeX box, so the marker sits on the words instead of floating around
+       them. */
+    Object.assign(node.style, {
+      left: `${r.left - s.left - pad}px`,
+      top: `${row.ink.top - s.top - 0.6 * PT}px`,
+      width: `${r.width + 2 * pad}px`,
+      height: `${(row.ink.bottom - row.ink.top) + 1.2 * PT}px`,
+      opacity: "0",
+    });
+    behind.append(node);
+    part.hl = node;
+  }
+
+  /** Draw the rectangle at w × h: the shape's edge is centred on the outline half
+      an edge inside the box, so the ink covers the box exactly and nothing is
+      clipped at any size (the stroke is non-scaling, so the inset is always half
+      of the same 3.2 px). */
   function sizeCloud(c, w, h) {
     c.shownW = w;
     c.shownH = h;
     c.svg.setAttribute("width", w);
     c.svg.setAttribute("height", h);
-    c.group.setAttribute("transform", `scale(${(w / CLOUD_SPACE[0]).toFixed(5)} ${(h / CLOUD_SPACE[1]).toFixed(5)})`);
+    const half = CLOUD_EDGE / 2;
+    c.path.setAttribute("x", half.toFixed(2));
+    c.path.setAttribute("y", half.toFixed(2));
+    c.path.setAttribute("width", Math.max(1, w - 2 * half).toFixed(2));
+    c.path.setAttribute("height", Math.max(1, h - 2 * half).toFixed(2));
   }
 
-  /** The cloud, as points on one closed outline in a unit square (x right, y
-      down): four bumps over the top (the middle one biggest), a big arc down each
-      side and two shallow bumps under the bottom (teacher's reference,
-      2026-12-01). The curve through them is drawn by `cloudPath()`. */
-  const CLOUD_DESIGN = [
-    [0.000, 0.460], [0.028, 0.300], [0.075, 0.200], [0.130, 0.080],
-    [0.205, 0.190], [0.295, 0.035], [0.390, 0.165], [0.500, 0.000],
-    [0.615, 0.175], [0.720, 0.050], [0.800, 0.180], [0.900, 0.210],
-    [0.965, 0.280], [1.000, 0.425], [0.972, 0.610], [0.910, 0.790],
-    [0.790, 0.900], [0.630, 0.865], [0.470, 0.920], [0.320, 0.885],
-    [0.180, 0.905], [0.080, 0.855], [0.022, 0.730], [0.004, 0.590],
-  ];
-
-  /** The design box the outline is fitted to, in page points. */
-  const CLOUD_SPACE = [205, 80];
-
-  /** A closed smooth loop through `pts`, as cubic segments [p0, c1, c2, p1].
-      Centripetal Catmull-Rom (alpha = 0.5) and not the uniform one: where the
-      points are unevenly spaced — which a bumpy outline is — the uniform form
-      overshoots and can even loop back on itself. The control points on either
-      side of every join are collinear by construction, so the outline has no
-      corner anywhere (no cusp between the bumps). */
-  function cloudSegments(pts) {
-    const n = pts.length;
-    const t = [0];
-    for (let i = 1; i <= n + 2; i++) {
-      const a = pts[(i - 1) % n];
-      const b = pts[i % n];
-      t.push(t[i - 1] + Math.sqrt(Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), 1e-6)));
-    }
-    const segs = [];
-    for (let i = 0; i < n; i++) {
-      const p0 = pts[(i - 1 + n) % n];
-      const p1 = pts[i];
-      const p2 = pts[(i + 1) % n];
-      const p3 = pts[(i + 2) % n];
-      const k1 = (t[i + 2] - t[i + 1]) / (3 * (t[i + 2] - t[i]));
-      const k2 = (t[i + 2] - t[i + 1]) / (3 * (t[i + 3] - t[i + 1]));
-      segs.push([
-        p1,
-        [p1[0] + (p2[0] - p0[0]) * k1, p1[1] + (p2[1] - p0[1]) * k1],
-        [p2[0] - (p3[0] - p1[0]) * k2, p2[1] - (p3[1] - p1[1]) * k2],
-        p2,
-      ]);
-    }
-    return segs;
-  }
-
-  /** The loop as one closed `d` of cubic Béziers, mapped so its outline fills
-      CLOUD_SPACE exactly (the bbox of the curve, not of the points). */
-  function cloudPath() {
-    const segs = cloudSegments(CLOUD_DESIGN);
-    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    const at = (seg, s) => {
-      const u = 1 - s;
-      return [
-        u * u * u * seg[0][0] + 3 * u * u * s * seg[1][0] + 3 * u * s * s * seg[2][0] + s * s * s * seg[3][0],
-        u * u * u * seg[0][1] + 3 * u * u * s * seg[1][1] + 3 * u * s * s * seg[2][1] + s * s * s * seg[3][1],
-      ];
-    };
-    for (const seg of segs) {
-      for (let k = 0; k <= 24; k++) {
-        const [x, y] = at(seg, k / 24);
-        x0 = Math.min(x0, x); x1 = Math.max(x1, x);
-        y0 = Math.min(y0, y); y1 = Math.max(y1, y);
-      }
-    }
-    const sx = CLOUD_SPACE[0] / (x1 - x0);
-    const sy = CLOUD_SPACE[1] / (y1 - y0);
-    const map = (p) => [(p[0] - x0) * sx, (p[1] - y0) * sy];
-    const f = (v) => v.toFixed(3);
-    const d = [];
-    segs.forEach((seg, i) => {
-      const a = map(seg[0]);
-      const c1 = map(seg[1]);
-      const c2 = map(seg[2]);
-      const b = map(seg[3]);
-      if (i === 0) d.push(`M${f(a[0])} ${f(a[1])}`);
-      d.push(`C${f(c1[0])} ${f(c1[1])} ${f(c2[0])} ${f(c2[1])} ${f(b[0])} ${f(b[1])}`);
-    });
-    d.push("Z");
-    return d.join(" ");
-  }
+  /** The padding inside the bubble, in page points: 3.5 on every side, close
+      enough to read as "just big enough" (teacher, 2026-12-02). */
+  const CLOUD_PAD_PT = 3.5;
+  /** The tight box's padding and edge (p3b): 3.5 pt of paper inside a 1 pt
+      black rule, the same weight as the bubble. */
+  const BOX_PAD_PT = 3.5;
+  const BOX_EDGE = 3.2;
+  /** The edge, in stage px: one page pixel at this scale. */
+  const CLOUD_EDGE = 3.2;
 
   /* ------------------------------------------------------------------- render --- */
   function render(t) {
-    part.rows.forEach((r) => {
-      const at = part.rowAt[r.i];
+    /* One unit at a time: a whole line, or one row of an aligned block. */
+    for (const u of units) {
+      const at = part.unitAt[u.index];
       const o = at === NEVER ? 0 : at === ALWAYS ? 1 : step(t, at, 0.34);
-      r.ln.style.opacity = String(o);
-    });
+      if (u.sub == null) rows[u.line].style.opacity = String(o);
+      else for (const s of u.spans) s.style.opacity = String(o);
+    }
 
     for (const b of part.beats) {
       if (!b.node) continue;
@@ -448,9 +607,26 @@ export function boot(spec) {
       b.node.style.opacity = String(o);
     }
 
+    /* Colour bands: in with their own beat, out with their window's end; a band
+       whose window reaches the last frame stays on the page (p3b's three greens). */
+    for (const m of part.marks || []) {
+      const o = m.max * step(t, m.from, 0.3) * (1 - step(t, m.to - 0.3, 0.3));
+      m.node.style.opacity = String(o);
+    }
+
     const c = part.cloud;
+    const hl = part.hl;
+    if (hl) {
+      /* The marker band on the working's own line leaves with the bubble's shrink,
+         the same 1 s as the bubble itself (teacher, 2026-12-02). */
+      const at = c ? c.shrinkAt : DUR;
+      const dur = c ? c.shrinkDur : 1;
+      hl.style.opacity = String(0.42 * step(t, 0.05, 0.35) * (1 - step(t, at, dur)));
+    }
     if (!c) return;
-    const fadeIn = step(t, 0.18, 0.4);
+    /* The bubble fades in with its first line, not before it: on p3a the first
+       beat belongs to the highlights, and an empty box must not sit on screen. */
+    const fadeIn = step(t, c.at[0] - 0.1, 0.4);
     const shrink = step(t, c.shrinkAt, c.shrinkDur);
     /* The lines it keeps fade out quickly inside the shrinking bubble, so no
        half-faded text is ever left outside its border. */
@@ -462,9 +638,9 @@ export function boot(spec) {
     c.lines.forEach((line, k) => {
       const own = step(t, c.at[k], 0.3);
       const last = k === c.lines.length - 1;
-      const lift = last ? shrink * (c.lines.length - 1) * CLOUD_LINE_PT * PT : 0;
+      const lift = last ? shrink * c.lift : 0;
       line.style.opacity = String(own * (last ? 1 : drop));
-      line.style.top = `${CLOUD_PAD_T * PT + k * CLOUD_LINE_PT * PT - lift}px`;
+      line.style.top = `${c.baseTop[k] - lift}px`;
     });
   }
 
@@ -475,9 +651,10 @@ export function boot(spec) {
       const text = shown.map((r) => r.ln.textContent.replace(/\s+/g, " ").trim()).join(" | ");
       return {
         part: spec.id, move: b.index + 1,
-        label: b.note ? (b.note.kind === "remark" ? "REMARK" : "NOTE") : "REVEAL",
+        label: b.note ? (b.note.kind === "box" ? "BOX" : b.note.kind === "remark" ? "REMARK" : "NOTE") : "REVEAL",
         caption: b.note ? b.note.kind : "reveal",
-        note: b.note ? b.note.text : "",
+        note: b.note ? (b.note.text || (b.note.lines || []).map((l) => (l.html || "").replace(/<[^>]+>/g, "")).join(" | ")) : "",
+        sub: b.sub ?? null,
         start: Number(b.start.toFixed(2)), dur: b.dur,
         rows: b.rows, shows: text.slice(0, 90), check: text.slice(0, 90),
         remark: b.note ? b.note.kind === "remark" : false,
@@ -491,7 +668,7 @@ export function boot(spec) {
 
   function geometry() {
     return part.beats.map((b) => {
-      const row = { part: spec.id, move: b.index + 1, label: b.note ? b.note.kind : "REVEAL", start: Number(b.start.toFixed(2)) };
+      const row = { part: spec.id, move: b.index + 1, label: b.note ? b.note.kind : "REVEAL", start: Number(b.start.toFixed(2)), sub: b.sub ?? null };
       if (!b.rect) return row;
       row.box = { left: Math.round(b.rect.left), top: Math.round(b.rect.top), right: Math.round(b.rect.right), bottom: Math.round(b.rect.bottom), w: Math.round(b.rect.w), h: Math.round(b.rect.h) };
       row.clipped = b.rect.left < 2 || b.rect.top < 2 || b.rect.right > WIDTH - 2 || b.rect.bottom > HEIGHT - 2;
@@ -512,16 +689,26 @@ export function boot(spec) {
   const ready = document.fonts.ready.then(() => {
     layout();
     planBeats();
-    part.beats = part.plan.map((b, i) => ({
+    part.beats = part.plan.map((b) => ({
       ...b,
-      node: b.note ? buildNote(b, i) : null,
+      node: null,
       from: b.note ? b.start + 0.12 : null,
       to: b.note ? (b.note.keep ? part.end + 5 : b.start + BEAT - 0.34) : null,
     }));
+    /* Built after the beat objects exist: a tight box records its own size and
+       rect on the beat it belongs to, which the audit and the report read. */
+    part.beats.forEach((b, i) => {
+      if (b.note) b.node = b.note.kind === "box" ? buildTightBox(b, i) : buildNote(b, i);
+    });
     buildCloud();
+    buildHighlight();
+    buildMarks();
     placeNotes();
     for (const b of part.beats) {
-      const shown = part.rows.filter((r) => part.rowAt[r.i] <= b.start);
+      /* What is on screen when the beat starts: a unit is visible from its beat,
+         and the first beat's units from frame 0. */
+      const onScreen = (row) => part.unitAt.some((at, k) => units[k].line === row && at <= b.start);
+      const shown = part.rows.filter((r) => onScreen(r.i));
       /* Measured against the visible rows, not the line's whole box: a note may
          sit beside the empty right part of a row and still cover nothing. */
       b.ownPx = Math.round(b.rows.reduce((n, i) => n + part.rows[i].subs.reduce((m, s) => m + overlap(b.rect, s.ink), 0), 0));
@@ -559,22 +746,105 @@ export function boot(spec) {
       boxPt: { left: Number(part.cloud.left.toFixed(1)), top: Number(part.cloud.top.toFixed(1)) },
     } : null),
     durations: () => ({ beat: BEAT, total: Number(part.end.toFixed(2)) }),
-    /** The bubble's silhouette, for tools/qa/cloud_path_probe.mjs: the path in
-        design points plus the outline's own points. */
-    cloudShape: () => (part.cloud ? {
-      d: part.cloud.path.getAttribute("d"),
-      space: CLOUD_SPACE,
-      points: CLOUD_DESIGN,
-      boxPx: { w: Number(part.cloud.w3.toFixed(2)), h: Number(part.cloud.h3.toFixed(2)) },
-      shrunkPx: { w: Number(part.cloud.w1.toFixed(2)), h: Number(part.cloud.h1.toFixed(2)) },
-    } : null),
+    /** The rows the working is revealed in, one beat at a time: p3b turns on one
+        row of an aligned block per beat, so the unit is a row, not a line. */
+    units: () => units.map((u) => ({
+      line: u.line, sub: u.sub,
+      at: Number((part.unitAt[u.index] === ALWAYS ? 0 : part.unitAt[u.index]).toFixed(2)),
+      text: (u.sub == null ? rows[u.line].textContent : u.spans.map((sp) => sp.textContent).join(""))
+        .replace(/\s+/g, " ").trim().slice(0, 80),
+    })),
+    /** The colour bands, in frame points: what each covers, its colour and window. */
+    marksInfo: () => (part.marks || []).map((m) => ({
+      label: m.label, color: m.color, opacity: m.max,
+      from: Number(m.from.toFixed(2)), to: Number(m.to.toFixed(2)),
+      rectPt: rectPt(m.rect), inkPt: rectPt(m.ink),
+    })),
+    /** The tight boxes: the rectangle as drawn and the ink of every line in it,
+        with the colour of each coloured word (p3b's three-line note). */
+    boxesInfo: () => part.beats.filter((b) => b.node && b.note && b.note.kind === "box").map((b) => ({
+      move: b.index + 1, from: Number(b.from.toFixed(2)), to: Number(b.to.toFixed(2)),
+      padPt: BOX_PAD_PT, edgePx: BOX_EDGE, rectPt: rectPt(b.rect), shiftX: b.shiftX || 0,
+      inkPt: (() => {
+        const rr = [...b.inner.children].map((d) => {
+          const range = document.createRange();
+          range.selectNodeContents(d);
+          return range.getBoundingClientRect();
+        });
+        return rectPt({
+          left: Math.min(...rr.map((r) => r.left)), top: Math.min(...rr.map((r) => r.top)),
+          right: Math.max(...rr.map((r) => r.right)), bottom: Math.max(...rr.map((r) => r.bottom)),
+        });
+      })(),
+      lines: [...b.inner.children].map((d) => ({
+        text: d.textContent.replace(/\s+/g, " ").trim(),
+        words: [...d.querySelectorAll("span")].map((sp) => ({
+          text: sp.textContent.replace(/\s+/g, " ").trim(),
+          color: (getComputedStyle(sp).color.match(/\d+/g) || []).slice(0, 3).map(Number),
+        })),
+        /* The glyphs actually set in an italic face (KaTeX's maths italic), with the
+           family that carries it — the teacher's "ax + b 用 math italic". */
+        italics: [...d.querySelectorAll("span")]
+          .filter((sp) => getComputedStyle(sp).fontStyle === "italic" && sp.textContent.trim())
+          .map((sp) => ({
+            text: sp.textContent.replace(/\s+/g, " ").trim(),
+            family: getComputedStyle(sp).fontFamily,
+          })),
+        upright: [...d.querySelectorAll("span")]
+          .filter((sp) => getComputedStyle(sp).fontStyle === "normal" && !sp.querySelector("span") && sp.textContent.trim())
+          .map((sp) => sp.textContent.replace(/\s+/g, " ").trim()).slice(0, 12),
+      })),
+    })),
+    /** The bubble and the marker band, for tools/qa/cloud_path_probe.mjs: the
+        rectangle as drawn, the ink box of every line inside it, and the mark's
+        own rect. All in page points. */
+    cloudShape: () => {
+      const c = part.cloud;
+      if (!c) return null;
+      const node = c.node.getBoundingClientRect();
+      const lines = c.lines.map((line) => {
+        const range = document.createRange();
+        range.selectNodeContents(line);
+        const r = range.getBoundingClientRect();
+        return {
+          text: line.textContent.trim(),
+          ink: {
+            x0: (r.left - node.left) / PT, y0: (r.top - node.top) / PT,
+            x1: (r.right - node.left) / PT, y1: (r.bottom - node.top) / PT,
+          },
+        };
+      });
+      const num = (n) => Number(n);
+      return {
+        box: { x: 0, y: 0, w: c.shownW / PT, h: c.shownH / PT },
+        fullPt: { w: c.w3 / PT, h: c.h3 / PT, left: c.left / PT, top: c.top / PT },
+        shrunkPt: { w: c.w1 / PT, h: c.h1 / PT },
+        edgePx: CLOUD_EDGE,
+        padPt: CLOUD_PAD_PT,
+        rect: {
+          x: num(c.path.getAttribute("x")), y: num(c.path.getAttribute("y")),
+          w: num(c.path.getAttribute("width")), h: num(c.path.getAttribute("height")),
+          rx: c.path.getAttribute("rx"), ry: c.path.getAttribute("ry"),
+        },
+        lines,
+        mark: part.hl ? (() => {
+          const r = part.hl.getBoundingClientRect();
+          const s = stage.getBoundingClientRect();
+          return { left: (r.left - s.left) / PT, top: (r.top - s.top) / PT, w: r.width / PT, h: r.height / PT };
+        })() : null,
+      };
+    },
   };
   window.GUIDE.ready.then(() => {
     window.GUIDE.auditRows = audit();
     window.GUIDE.geoRows = geometry();
     window.GUIDE.beats = part.beats.map((b) => ({
       move: b.index + 1, start: Number(b.start.toFixed(2)), dur: b.dur, rows: b.rows,
-      note: b.note ? { text: b.note.text, kind: b.note.kind, from: b.from, to: b.to, keep: !!b.note.keep } : null,
+      note: b.note ? {
+        text: b.note.text || (b.note.lines || []).map((l) => (l.html || "").replace(/<[^>]+>/g, "")).join(" / "),
+        kind: b.note.kind, from: b.from, to: b.to, keep: !!b.note.keep,
+      } : null,
+      sub: b.sub ?? null,
     }));
   });
 }

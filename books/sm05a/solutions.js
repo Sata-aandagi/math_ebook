@@ -350,6 +350,44 @@ export const P3A_STEPS = [
   },
 ];
 
+/* Practice 3b's answer tex, used only by the reveal stage in media/guide-p3b.html.
+   Byte for byte the working the page used to set (eleven lines, four of them
+   two- or three-row aligned blocks, seventeen rows in all): the stage reveals one
+   row of a block at a time, so the block's own geometry has to be the page's. Like
+   P1_STEPS it is deliberately NOT part of SOLUTIONS — the page shows the inline
+   animation and no reader may draw a typed answer behind it. */
+export const P3B_STEPS = [
+  {
+    steps: [
+      t(raw`Let $p(x) = (x^2-16)q(x)+ax+b$,`),
+      t(raw`where $q$ is a polynomial, $a$ and $b$ are constants.`),
+      t(raw`$\because$ When $p(x)$ is divided by $x+4$, the remainder is $-32$.`),
+      m(eqSym([
+        [raw`\therefore`, raw`p(-4)`, "-32"],
+        ["", raw`[(-4)^2-16]q(-4)-4a+b`, "-32"],
+        ["", raw`-4a+b`, raw`-32 \qquad \ldots (1)`],
+      ])),
+      t(raw`$\because$ $p(x)$ is divisible by $x-4$.`),
+      m(eqSym([
+        [raw`\therefore`, raw`p(4)`, "0"],
+        ["", raw`(4^2-16)q(4)+4a+b`, "0"],
+        ["", raw`4a+b`, raw`0 \qquad\ldots\ldots\ldots (2)`],
+      ])),
+      m(eqBlock([
+        [raw`(1)+(2):\ 2b`, "-32"],
+        [raw`b`, "-16"],
+      ])),
+      t(raw`Substitute $b = -16$ into (2).`),
+      m(eqBlock([
+        [raw`4a-16`, "0"],
+        [raw`a`, "4"],
+      ])),
+      t(raw`$\therefore$ The required remainder`),
+      m(raw`= \underline{4x-16}`),
+    ],
+  },
+];
+
 export const SOLUTIONS = [
   /* ---------------------------------------------------------------- Practice 1 */
   {
@@ -708,38 +746,10 @@ export const SOLUTIONS = [
   /* ---------------------------------------------------------------- Practice 3b (MC) */
   {
     id: "p3b",
-    letter: "B",
-    boxes: [
-      {
-        steps: [
-          t(raw`Let $p(x) = (x^2-16)q(x)+ax+b$,`),
-          t(raw`where $q$ is a polynomial, $a$ and $b$ are constants.`),
-          t(raw`$\because$ When $p(x)$ is divided by $x+4$, the remainder is $-32$.`),
-          m(eqSym([
-            [raw`\therefore`, raw`p(-4)`, "-32"],
-            ["", raw`[(-4)^2-16]q(-4)-4a+b`, "-32"],
-            ["", raw`-4a+b`, raw`-32 \qquad \ldots (1)`],
-          ])),
-          t(raw`$\because$ $p(x)$ is divisible by $x-4$.`),
-          m(eqSym([
-            [raw`\therefore`, raw`p(4)`, "0"],
-            ["", raw`(4^2-16)q(4)+4a+b`, "0"],
-            ["", raw`4a+b`, raw`0 \qquad\ldots\ldots\ldots (2)`],
-          ])),
-          m(eqBlock([
-            [raw`(1)+(2):\ 2b`, "-32"],
-            [raw`b`, "-16"],
-          ])),
-          t(raw`Substitute $b = -16$ into (2).`),
-          m(eqBlock([
-            [raw`4a-16`, "0"],
-            [raw`a`, "4"],
-          ])),
-          t(raw`$\therefore$ The required remainder`),
-          m(raw`= \underline{4x-16}`),
-        ],
-      },
-    ],
+    // The answer is the inline animation in book.json "media"; the tex lives in
+    // P3B_STEPS, outside this list, so no stale file can draw it on the page.
+    printed: true,
+    boxes: [],
   },
 
   /* ---------------------------------------------------------------- Q17 */
