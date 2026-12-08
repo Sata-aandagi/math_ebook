@@ -7,7 +7,8 @@
 
 - 專案：`ebook-starter`，兩本書 `books/sm05a`、`books/sm05b`（都是 S4）。
 - `sw.js` 的 `CACHE` = **`ebooks-v101`**。這是唯一的 release number：`book.json`、`layout.json`、`solutions.js`、頁圖、影片全部帶 `?v=ebooks-v101`。
-- **本機已改但未部署**到 GitHub Pages（線上仍是舊版）。部署要等老師說 push，見 §7。
+- **已部署**：`ebooks-v101` 於 2026-12-08 上線（`https://sata-aandagi.github.io/math_ebook/`，線上 build tag 與 `sw.js` 都是 v101）。之後任何改動都要等老師說 push 才部署，見 §7。
+- 交接包（另一部機／另一個 AI 用）在桌面 `ebook-animation-handover\`：`START-HERE.md` ＋ 這份手冊 ＋ `skills/` ＋ 部署腳本 ＋ 整棵 `ebook-starter`（不含 `node_modules`、`reference/`、`.git`）。
 - 已做成動畫的題目：
   - `sm05a`：`p1`、`q2`、`q4`、`p3a`、`p3b`
   - `sm05b`：`p1`、`p2`、`q8`
@@ -112,7 +113,7 @@ node check_book.mjs sm05b          # 應該 "OK no blocking problems, 0 warning(
 
 ## 7. 不可以做的事
 
-- **不要部署**（`git push` / Pages）。老師說 push 才做；部署腳本 `deploy_math_ebook.ps1` 在本機 `C:\Users\User\.dsh\bot\workspace\`。
+- **不要部署**（`git push` / Pages）。老師說 push 才做；v101 是最後一次經老師批准的上線。部署腳本：本機 `C:\Users\User\.dsh\bot\workspace\deploy_math_ebook.ps1`；交接包內是 `push-to-github.ps1`（可用 `$env:EBOOK_ROOT` 指向任一棵樹）。
 - **不要跑 `extract_pages.py`**：`sm05b` 的 `p03`／`p04`／`p05`／`p06` 是手工烘過的頁圖，重跑會由 PDF 重新 render 而覆蓋。
 - **不要改 `solutions.js` 的字句**：動畫只加思考步驟，不改原本解答的用字、符號、底線。
 - **不要改 region／印刷頁**去遷就動畫，除非先量、先報數字、老師批准。
