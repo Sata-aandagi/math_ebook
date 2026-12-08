@@ -379,59 +379,107 @@ const Q19_ROWS = [
   { c: [null, null, -8, 8], bar: true },
 ];
 
+/* Practice 1's worked answer, whole: the clip's own copy of the page's working,
+   left exactly as the answer set it (the stage reveals it row by row). Two boxes,
+   as the reader printed them: (a) above, (b) below. */
+export const P1_STEPS = [
+  {
+    steps: [
+      h("(a)"),
+      t(raw`$\because$ $f(x)$ is divisible by $x-1$.`),
+      ...EQCOLSPLIT(raw`(1)^{3}-2(1)^{2}+k(1)+42`, raw`\therefore`, [
+        [raw`\therefore`, "f(1)", "0"],
+        ["", "(1)^{3}-2(1)^{2}+k(1)+42", "0"],
+        ["", "k", raw`\underline{-41}`],
+      ]),
+    ],
+  },
+  {
+    steps: [
+      h("(b)"),
+      m(raw`f(x) = x^{3}-2x^{2}-41x+42`),
+      t(raw`By long division,`),
+      m(DIV(raw`x-1`, P1B_ROWS)),
+      ...align([
+        m(raw`\therefore f(x) = (x-1)(x^{2}-x-42)`),
+        m(raw`= \underline{(x-1)(x+6)(x-7)}`),
+      ]),
+    ],
+  },
+];
+
+/* Practice 2's worked answer, whole: the clip's own copy of the page's working,
+   revealed row by row. The trial substitutions keep the one ∵ block the reader
+   set (its two rows are revealed one beat each); the conclusion is the three lines
+   the teacher asked for (2026-12-03) — the chain the reader sets on one line, now
+   one line per move, every symbol verbatim, the continuation lines hanging under
+   the first term after `\therefore`. */
+export const P2_STEPS = [
+  {
+    steps: [
+      t(raw`Let $f(x) = 5x^{3}+10x^{2}-25x-30$.`),
+      m(EQCOL([
+        [raw`\because`, "f(1)", raw`5(1)^{3}+10(1)^{2}-25(1)-30=-40\ne 0`],
+        ["", "f(-1)", raw`5(-1)^{3}+10(-1)^{2}-25(-1)-30=0`],
+      ])),
+      t(raw`$\therefore$ $x+1$ is a factor of $f(x)$.`),
+      t(raw`By long division,`),
+      m(DIV(raw`x+1`, P2_ROWS)),
+      m(raw`\therefore \htmlClass{mk-px}{5x^{3}+10x^{2}-25x-30}`),
+      m(raw`\phantom{\therefore\;}\mathrel{=} \htmlClass{mk-x1}{(x+1)}\htmlClass{mk-q}{(5x^{2}+5x-30)}`),
+      m(raw`\phantom{\therefore\;}\mathrel{=} \underline{(x+1)(x-2)(5x+15)}`),
+    ],
+  },
+];
+
+/* Q8's worked answer, whole: the clip's own copy of the page's working (teacher,
+   2026-12-08: Q8 becomes a clip so its answer can be revealed a step at a time).
+   Verbatim from the reader's own box — the two substitution chains keep the arrays
+   the reader sets (each of their two rows is revealed on its own beat with `sub`),
+   and every symbol, underline and `\cdots\cdots(1)` / `(2)` stays as printed. */
+export const Q8_STEPS = [
+  {
+    steps: [
+      t(raw`$x^{2}+6x+5 = (x+1)(x+5)$`),
+      t(raw`Let $f(x) = mx^{4}+nx^{3}+22x^{2}-17x-10$.`),
+      t(raw`$\because$ $f(x)$ is divisible by $x^{2}+6x+5$.`),
+      ...EQCOLSPLIT(raw`m(-1)^{4}+n(-1)^{3}+22(-1)^{2}-17(-1)-10`, raw`\therefore`, [
+        [raw`\therefore`, "f(-1)", "0"],
+        ["", "m(-1)^{4}+n(-1)^{3}+22(-1)^{2}-17(-1)-10", "0"],
+        ["", "m-n+22+17-10", "0"],
+        ["", "m-n", "-29", raw`\cdots\cdots(1)`],
+      ], [1, 2]),
+      ...EQCOLSPLIT(raw`m(-5)^{4}+n(-5)^{3}+22(-5)^{2}-17(-5)-10`, "", [
+        ["", "f(-5)", "0"],
+        ["", "m(-5)^{4}+n(-5)^{3}+22(-5)^{2}-17(-5)-10", "0"],
+        ["", "625m-125n+550+85-10", "0"],
+        ["", "5m-n", "-5", raw`\cdots\cdots(2)`],
+      ], [1, 2]),
+      m(EQCOL([
+        ["(2)-(1):", "4m", "24"],
+        ["", "m", raw`\underline{6}`],
+      ])),
+      t(raw`By substituting $m=6$ into (1), we have`),
+      m(EQCOL([
+        ["", "6-n", "-29"],
+        ["", "n", raw`\underline{35}`],
+      ])),
+    ],
+  },
+];
+
 export const SOLUTIONS = [
   /* ---------------------------------------------------------------- Practice 1 */
-  {
-    id: "p1",
-    boxes: [
-      {
-        steps: [
-          h("(a)"),
-          t(raw`$\because$ $f(x)$ is divisible by $x-1$.`),
-          ...EQCOLSPLIT(raw`(1)^{3}-2(1)^{2}+k(1)+42`, raw`\therefore`, [
-            [raw`\therefore`, "f(1)", "0"],
-            ["", "(1)^{3}-2(1)^{2}+k(1)+42", "0"],
-            ["", "k", raw`\underline{-41}`],
-          ]),
-        ],
-      },
-      {
-        steps: [
-          h("(b)"),
-          m(raw`f(x) = x^{3}-2x^{2}-41x+42`),
-          t(raw`By long division,`),
-          m(DIV(raw`x-1`, P1B_ROWS)),
-          ...align([
-            m(raw`\therefore f(x) = (x-1)(x^{2}-x-42)`),
-            m(raw`= \underline{(x-1)(x+6)(x-7)}`),
-          ]),
-        ],
-      },
-    ],
-  },
+  /* The worked answer is the clip books/sm05b/media/guide-p1: its steps live in
+     P1_STEPS below, so no browser holding an older solutions.js can draw the
+     typed boxes under the panel. */
+  { id: "p1", printed: true, boxes: [] },
 
   /* ---------------------------------------------------------------- Practice 2 */
-  {
-    id: "p2",
-    boxes: [
-      {
-        steps: [
-          t(raw`Let $f(x) = 5x^{3}+10x^{2}-25x-30$.`),
-          m(EQCOL([
-            [raw`\because`, "f(1)", raw`5(1)^{3}+10(1)^{2}-25(1)-30=-40\ne 0`],
-            ["", "f(-1)", raw`5(-1)^{3}+10(-1)^{2}-25(-1)-30=0`],
-          ])),
-          t(raw`$\therefore$ $x+1$ is a factor of $f(x)$.`),
-          t(raw`By long division,`),
-          m(DIV(raw`x+1`, P2_ROWS)),
-          ...align([
-            m(raw`\therefore 5x^{3}+10x^{2}-25x-30 = (x+1)(5x^{2}+5x-30)`),
-            m(raw`= \underline{(x+1)(x-2)(5x+15)}`),
-          ]),
-        ],
-      },
-    ],
-  },
+  /* The worked answer is the clip books/sm05b/media/guide-p2: its steps live in
+     P2_STEPS above, so no browser holding an older solutions.js can draw the typed
+     box under the panel. */
+  { id: "p2", printed: true, boxes: [] },
 
   /* ---------------------------------------------------------------- Q1 */
   {
@@ -580,39 +628,12 @@ export const SOLUTIONS = [
   },
 
   /* ---------------------------------------------------------------- Q8 */
-  {
-    id: "q8",
-    boxes: [
-      {
-        steps: [
-          t(raw`$x^{2}+6x+5 = (x+1)(x+5)$`),
-          t(raw`Let $f(x) = mx^{4}+nx^{3}+22x^{2}-17x-10$.`),
-          t(raw`$\because$ $f(x)$ is divisible by $x^{2}+6x+5$.`),
-          ...EQCOLSPLIT(raw`m(-1)^{4}+n(-1)^{3}+22(-1)^{2}-17(-1)-10`, raw`\therefore`, [
-            [raw`\therefore`, "f(-1)", "0"],
-            ["", "m(-1)^{4}+n(-1)^{3}+22(-1)^{2}-17(-1)-10", "0"],
-            ["", "m-n+22+17-10", "0"],
-            ["", "m-n", "-29", raw`\cdots\cdots(1)`],
-          ], [1, 2]),
-          ...EQCOLSPLIT(raw`m(-5)^{4}+n(-5)^{3}+22(-5)^{2}-17(-5)-10`, "", [
-            ["", "f(-5)", "0"],
-            ["", "m(-5)^{4}+n(-5)^{3}+22(-5)^{2}-17(-5)-10", "0"],
-            ["", "625m-125n+550+85-10", "0"],
-            ["", "5m-n", "-5", raw`\cdots\cdots(2)`],
-          ], [1, 2]),
-          m(EQCOL([
-            ["(2)-(1):", "4m", "24"],
-            ["", "m", raw`\underline{6}`],
-          ])),
-          t(raw`By substituting $m=6$ into (1), we have`),
-          m(EQCOL([
-            ["", "6-n", "-29"],
-            ["", "n", raw`\underline{35}`],
-          ])),
-        ],
-      },
-    ],
-  },
+  /* The worked answer is the clip books/sm05b/media/guide-q8: its steps live in
+     Q8_STEPS above, so no browser holding an older solutions.js can draw the typed
+     boxes under the panel. The panel is the printed region [66, 536.3, 546, 782]
+     plus the 115 pt of paper the reader already opens under it for this answer
+     (teacher, 2026-12-08) — no print, no layout, no override changes. */
+  { id: "q8", printed: true, boxes: [] },
 
   /* ---------------------------------------------------------------- Q9 */
   {

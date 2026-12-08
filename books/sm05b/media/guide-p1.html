@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SM05 (B) — Practice 1 solution (inline)</title>
+<!--
+  The stage behind books/sm05b/media/guide-p1.mp4 — the reveal device (reveal.js),
+  eleven rows over the two blocks the answer sheet prints: part (a), then part (b),
+  with the teacher's thinking beside them (2026-12-03, fourth round).
+
+  The frame is Practice 1's answer area, [66, 146.9, 546, 346.2] pt = 480 × 199.3 pt,
+  at 1600 × 664 px: 480 pt of page is 1600 px, so the book's 12.5 pt type is
+  1.667 pages px per stage px — the stage draws at one px per point and scales.
+
+  Part (a) is set exactly where the reader set it (rows 1-5 at the top of the
+  frame) and leaves at B5: the four working rows fade out over one second while
+  `k = -41`, boxed, takes its place beside the printed question (book.json
+  media[].texts). Part (b)'s first beat follows it directly: the beat that used to
+  light the printed polynomial and that box is gone (teacher, 2026-12-03, fourth
+  round), so no band sits on the printed page at all.
+
+  Part (b) rides up to the frame's top once (a) is gone, and its last two lines
+  stand in a new column right of the long division. The three-line textbox top
+  right is kept to the last frame, so it stands clear of the division, of the new
+  column and of every later row.
+
+  Colours follow one set throughout (the three the book already uses): green
+  #2e9e4f, blue #2f6fd0, red #e00000. The colour is the INK's, never a band behind
+  it: the division's three parts (divisor red, dividend blue, quotient green) and
+  the three objects of the conclusion — f(x) blue, (x - 1) red, and the whole
+  bracket (x^2 - x - 42) green — are recoloured in place, so the glyphs keep their
+  size, weight and line box (baseline_probe 0.01 px). One pale-yellow band is left,
+  on that bracket, under the "don't forget ..." beat; the textbox itself carries
+  none (teacher, fourth round).
+
+  The beats (2 s each, then a 2 s hold = 30.00 s):
+    B1  (a) + "f(x) is divisible by x - 1"        + "-> x - 1 is a factor of f(x)"
+    B2  f(1) = 0                                  + "factor theorem"
+    B3  (1)^3 - 2(1)^2 + k(1) + 42 = 0
+    B4  k = -41
+    B5  no new row: part (a) fades out, the page shows k = -41 in a box
+    B6  (b) + f(x) = x^3 - 2x^2 - 41x + 42
+    B7  the textbox, line 1
+    B8  the textbox, line 2
+    B9  the textbox, line 3 — q(x) green, f(x) blue, (x - 1) red
+    B10 "By long division,"
+    B11 the division block, whole, its divisor red / dividend blue / quotient green
+    B12 "therefore f(x) = (x-1)(x^2-x-42)", in its three colours as it lands
+    B13 no new row: the green "don't forget to factorize completely" lands under
+        the line and the bracket takes the one pale-yellow band; both leave at 25.7 s
+    B14 "= (x-1)(x+6)(x-7)"
+  No leader and no arrow anywhere.
+-->
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="reveal.css">
+<style>
+  html, body { width: 1600px; height: 664px; }
+  #stage, #camera, .scene { width: 1600px; height: 664px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../../vendor/katex/katex.min.js"></script>
+<script type="module">
+import { P1_STEPS } from "../solutions.js";
+import { boot } from "./reveal.js";
+
+/* Both blocks' rows in one box, in the page's own order; part (b) is moved into
+   place by `arrange` once its measured geometry is known. */
+const steps = JSON.parse(JSON.stringify({ steps: [...P1_STEPS[0].steps, ...P1_STEPS[1].steps] }));
+/* The conclusion names its three objects, so each can wear the colour of the thing
+   it came from: f(x) blue (the dividend), (x - 1) red (the divisor), and the whole
+   bracket green (the quotient's factor). The stage keeps a copy of the tex, the
+   reader never sees it; the bracket keeps the `mk-bracket` class the one
+   pale-yellow band finds it by. */
+steps.steps[9].m = steps.steps[9].m.replace(
+  "f(x) = (x-1)(x^{2}-x-42)",
+  String.raw`\htmlClass{mk-fx}{f(x)} = \htmlClass{mk-c1}{(x-1)}\htmlClass{mk-bracket}{(x^{2}-x-42)}`,
+);
+
+/* Where part (b)'s label sits, as the reader's own (b) box set it: 4 pt under the
+   box's top (the .abox padding) — the stage lifts the whole (b) block to the top
+   of the frame, so every (b) row keeps its height and pitch and only the block's
+   own offset goes. */
+const B_TOP_PT = 4;
+/* The new column: its ink starts this far right of the division's ink. */
+const COL_GAP_PT = 14;
+/* The `.ln` indent the book gives every maths row (0.9em of 12.5 px). */
+const INDENT_PT = 11.25;
+
+/* The book's own maths, set at the note's 12.5 pt (`.nbl .katex` is 1em). */
+const kx = (tex) => window.katex.renderToString(tex, { throwOnError: false, output: "html" });
+
+/* The three colours the book uses for the same three objects everywhere: a
+   quotient / a factor / a bracket is green, a dividend is blue, a divisor is red. */
+const GREEN = "#2e9e4f";
+const BLUE = "#2f6fd0";
+const RED = "#e00000";
+
+const END = 999;
+
+boot({
+  id: "p1",
+  region: [480, 199.3],
+  at: [66, 146.9],
+  width: 1600,
+  height: 664,
+  topPt: 0,
+  leftPt: 0,
+  beat: 2.0,
+  tail: 2.0,
+  steps,
+  /* Part (b) to the top, and its last two lines into the right column. */
+  arrange: (part, { PT, rows, box }) => {
+    const ab = box.getBoundingClientRect();
+    /* Measured once, before anything moves: taking a row's position after its
+       neighbour has left the flow would read a shifted top. */
+    const at = part.rows.map((r) => ({
+      left: (r.box.left - ab.left) / PT,
+      top: (r.box.top - ab.top) / PT,
+      h: (r.box.bottom - r.box.top) / PT,
+    }));
+    /* One block: part (b) follows (a) at the flow gap, so the lift is whatever
+       stands between (b)'s own top and the frame's top. */
+    const lift = at[5].top - B_TOP_PT;
+    for (let i = 5; i <= 8; i++) {
+      Object.assign(rows[i].style, {
+        position: "absolute",
+        /* A row out of the flow keeps its margins, and an absolute `top` measures
+           from the margin edge: (b)'s label would sit 3.1 pt low. It carries no
+           flow spacing of its own here — every (b) row is placed explicitly. */
+        margin: "0",
+        left: `${at[i].left.toFixed(2)}px`,
+        top: `${(at[i].top - lift).toFixed(2)}px`,
+      });
+    }
+    const divBoxBottom = at[8].top - lift + at[8].h;
+    const divInkRight = (part.rows[8].ink.right - ab.left) / PT;
+    const colLeft = divInkRight + COL_GAP_PT - INDENT_PT;
+    const h9 = at[9].h;
+    const h10 = at[10].h;
+    for (const [i, top] of [[9, divBoxBottom - h10 - h9], [10, divBoxBottom - h10]]) {
+      Object.assign(rows[i].style, {
+        position: "absolute",
+        left: `${colLeft.toFixed(2)}px`,
+        top: `${top.toFixed(2)}px`,
+      });
+    }
+  },
+  /* Part (a) leaves at B5: one second, the same window as the page's k = -41. */
+  hide: [{ rows: [0, 1, 2, 3, 4], from: 8.0, dur: 1.0 }],
+  /* The new column stands 12–16 pt right of the division's ink (teacher's rule). */
+  gaps: [{ label: "right column off the division", from: 8, to: 9, min: 12, max: 16 }],
+  /* One pale-yellow highlight left: the whole bracket `x^2 - x - 42` on the working
+     — a band BEHIND the ink, so the green words keep their colour and only the paper
+     between them turns yellow. The band over the `don't forget ...` textbox itself
+     is gone (teacher, 2026-12-03, fourth round), and the box is not kept, so the
+     band and the note leave together at 25.36-25.66 s, before the last step. */
+  marks: [
+    { label: "bracket pale yellow", find: "#abox .ln:nth-child(10) .mk-bracket", color: "#ffe14d", opacity: 0.55, from: 24.12, to: 25.66, pad: 1.0, padY: 0.6 },
+  ],
+  /* The ink itself, in the book's three colours: the division's parts from the beat
+     it lands, and the conclusion's three objects from the beat the conclusion lands
+     (teacher, 2026-12-03, fifth round: the line arrives already coloured). Never a
+     band, so the page's own type keeps its weight, its size and its line box. */
+  recolors: [
+    { label: "divisor x - 1 red", row: 8, rect: [23.0, 88.0, 66.0, 110.0], color: RED, from: 20.0 },
+    { label: "dividend blue", row: 8, rect: [71.5, 88.0, 209.0, 110.0], color: BLUE, from: 20.0 },
+    { label: "quotient x^2 - x - 42 green", row: 8, rect: [114.0, 66.0, 209.0, 88.0], color: GREEN, from: 20.0 },
+    { label: "f(x) blue", row: 9, sel: ".mk-fx", color: BLUE, from: 22.0 },
+    { label: "(x - 1) red", row: 9, sel: ".mk-c1", color: RED, from: 22.0 },
+    { label: "bracket (x^2 - x - 42) green", row: 9, sel: ".mk-bracket", color: GREEN, from: 22.0 },
+  ],
+  beats: [
+    {
+      rows: [0, 1],
+      note: {
+        kind: "box", anchor: { row: 1 }, side: "right",
+        lines: [{ html: `&rarr; ${kx("x-1")} is a factor of ${kx("f(x)")}` }],
+      },
+    }, /* B1 */
+    {
+      rows: [2],
+      note: { kind: "box", anchor: { row: 2 }, side: "right", lines: [{ html: "factor theorem" }] },
+    }, /* B2 */
+    { rows: [3] }, /* B3 */
+    { rows: [4] }, /* B4 */
+    { rows: [] },  /* B5 — the shrink */
+    { rows: [5, 6] }, /* B6 */
+    {
+      /* The three-line textbox: it lands a line a beat and stays to the end, so
+         it is measured against every later row, not only the two on screen.
+         `linesAt` is beat INDICES from this array, so B7 is 6 (not 7): the box's
+         first line comes with it at 12.12 s, then 14.12 and 16.12 — and
+         `By long division,` keeps B10 (18.0 s) to itself (teacher, 2026-12-08:
+         the third line used to share that beat). */
+      rows: [],
+      note: {
+        kind: "box", anchor: { row: 6 }, side: "right", keep: true, linesAt: [6, 7, 8],
+        lines: [
+          { html: `${kx("x-1")} is a factor of ${kx("f(x)")}` },
+          { html: `&rarr; ${kx("f(x) = (x-1)q(x)")} where ${kx("q(x)")} is a polynomial` },
+          /* Each of the three objects in the same colour it wears in the division. */
+          { html: `&rarr; <span style="color:${GREEN}">${kx("q(x)")}</span> = <span style="color:${BLUE}">${kx("f(x)")}</span> &divide; <span style="color:${RED}">${kx("(x-1)")}</span>` },
+        ],
+      },
+    }, /* B7 */
+    { rows: [] }, /* B8 — textbox line 2 */
+    { rows: [] }, /* B9 — textbox line 3, in colour */
+    { rows: [7] },  /* B10 */
+    { rows: [8] },  /* B11 — the division, with its three parts coloured */
+    { rows: [9] },  /* B12 */
+    {
+      rows: [],
+      note: {
+        /* Below the line it explains, and clear of the panel's scrubber (the
+           teacher's screenshot had it sitting on the bar): the scrubber runs
+           352-472 pt at y 128-142, the box sits at y 173.7-194.4. It leaves with
+           the one pale-yellow band, before the last step. */
+        kind: "box", anchor: { row: 9 }, side: "below", dx: 8,
+        lines: [{ html: `<span style="color:${GREEN}">don't forget to factorize completely</span>` }],
+      },
+    }, /* B13 — the row's three objects go blue / red / green */
+    { rows: [10] }, /* B14 */
+  ],
+});
+</script>
+</body>
+</html>

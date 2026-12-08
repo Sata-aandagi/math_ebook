@@ -53,18 +53,31 @@ export function addMedia(pageNo, overlay) {
     };
     label("▶", title);
     /* A panel that has never been played shows nothing but its controls
-       (teacher, 2026-12-02). The poster is the clip's LAST frame, so without a
-       cover the answer was already on show before the play button was pressed.
-       The curtain is exactly the video's rectangle, white, painted after the
-       video (same z-index 0) and before the ink canvases, which are LATER
-       SIBLINGS of the overlay this panel lives in; it takes no pointer events,
-       so the pen still draws and the button and scrubber still work. It lifts
-       for good the first time the clip is played or seeked away from 0 and
-       never comes back — dragging to 0 must not blank the panel again. */
+       (teacher, 2026-12-02). The poster is the clip's own first frame, so without
+       a cover the answer's first line was on show before play was pressed.
+
+       Two covers, because one of them turned out not to be enough: the video (and
+       its poster) is HIDDEN until the clip is started, and a white curtain over it
+       is the second line of defence. The first version relied on the curtain alone,
+       and a browser that promotes the video to its own compositing layer painted
+       the poster OVER a sibling div, whatever the z-index said (teacher's second
+       round, 2026-12-03). `visibility` cannot be beaten by layer order, and it is
+       set inline as well as in styles.css so a stale stylesheet cannot undo it.
+
+       The curtain is exactly the video's rectangle, white, painted after the video
+       (same z-index 0) and before the ink canvases, which are LATER SIBLINGS of the
+       overlay this panel lives in; it takes no pointer events, so the pen still
+       draws and the button and scrubber still work. It lifts for good the first
+       time the clip is played or seeked away from 0 and never comes back —
+       dragging to 0 must not blank the panel again. */
     const curtain = document.createElement("div");
     curtain.className = "media-curtain";
     curtain.setAttribute("aria-hidden", "true");
-    const lift = () => { box.classList.add("media-started"); };
+    video.style.visibility = "hidden";
+    const lift = () => {
+      box.classList.add("media-started");
+      video.style.visibility = "";
+    };
     video.addEventListener("play", () => { box.classList.add("playing"); lift(); label("❚❚", "Pause the animation"); });
     video.addEventListener("pause", () => {
       box.classList.remove("playing");
@@ -101,7 +114,6 @@ export function addMedia(pageNo, overlay) {
       return { node, from: hint.from ?? 0, fade: hint.fade || null, max: hint.opacity ?? 0.42 };
     });
     const paintHints = () => {
-      if (!hints.length) return;
       const t = video.currentTime || 0;
       /* At rest on frame 0 the page is still the printed page: no band until the
          clip has started (or been seeked into). */
@@ -115,6 +127,37 @@ export function addMedia(pageNo, overlay) {
         }
         h.node.style.opacity = String(o.toFixed(3));
         h.node.style.visibility = o > 0.002 ? "visible" : "hidden";
+      }
+      paintTexts(started, t);
+    };
+
+    /* ---------- the printed words a clip hands back to the page ---------- */
+    /* A clip may carry text in page points (book.json "media[].texts"), not only
+       colour bands: sm05b p1 leaves `k = -41` beside the printed question once
+       part (a) is answered, so the page keeps the answer the clip has finished
+       with. Same contract as a band — hidden at rest, follows the clip's clock,
+       never part of the PDF (export.js knows neither class) and never inked. */
+    const texts = (item.texts || []).map((spec, k) => {
+      const node = document.createElement("div");
+      node.className = spec.box ? "media-text boxed" : "media-text";
+      node.dataset.media = String(n);
+      node.dataset.text = String(k);
+      Object.assign(node.style, { left: `${spec.at[0]}px`, top: `${spec.at[1]}px` });
+      node.innerHTML = window.katex
+        ? window.katex.renderToString(spec.tex, { displayMode: false, throwOnError: false })
+        : spec.tex;
+      overlay.append(node);
+      return { node, from: spec.from ?? 0, to: spec.to ?? Infinity, max: spec.opacity ?? 1, fade: spec.fade ?? 0.3 };
+    });
+    const paintTexts = (started, t) => {
+      if (!texts.length) return;
+      for (const x of texts) {
+        let o = 0;
+        if (started && t >= x.from && t <= x.to) {
+          o = x.max * Math.min(1, Math.max(0, (t - x.from) / Math.max(0.001, x.fade)));
+        }
+        x.node.style.opacity = String(o.toFixed(3));
+        x.node.style.visibility = o > 0.002 ? "visible" : "hidden";
       }
     };
 

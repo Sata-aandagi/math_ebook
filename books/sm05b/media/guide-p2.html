@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SM05 (B) — Practice 2 solution (inline)</title>
+<!--
+  The stage behind books/sm05b/media/guide-p2.mp4 — the reveal device (reveal.js),
+  eight rows over the working the answer sheet prints, in the printed frame's own
+  area (teacher, 2026-12-03, fourth round: Practice 2 becomes a clip so it stops
+  scrolling).
+
+  The frame is Practice 2's answer area, [66, 400.6, 546, 602.8] pt = 480 × 202.2 pt,
+  at 1600 × 674 px: 480 pt of page is 1600 px, so the book's 12.5 pt type is
+  1.667 pages px per stage px — the stage draws at one px per point and scales. The
+  bottom stops 0.64 pt above the printed frame's own bottom rule (a single pixel row
+  at 603.61 pt in pages/p03.jpg) so the rule is not covered by the panel (teacher,
+  2026-12-03, sixth round).
+
+  Part 1 is the trial: `Let f(x) = ...` with the note that says why it is worth
+  plugging simple integers in, standing right of that line (teacher, seventh round;
+  it is 36.6 pt tall and the paper down to the `f(1)` row is 27.34, so it hangs 2 pt
+  under the frame's top edge — gone at 1.66 s, `f(1)` lands at 2.0 s, no frame shows
+  both). `f(1)` and `f(-1)` are two rows, each with a note that says which number is
+  being tried; the second note carries the value it gives. `factor theorem` names the
+  reason beside the conclusion. At B5 the three rows leave over one second and the
+  frame is empty; the panel keeps none of them (the page's own light-blue beat comes
+  next).
+
+  Part 2 is the division and its conclusion: a three-line textbox top right (kept to
+  the last frame), the division on the left with its three parts in the book's
+  colours, and the key's three conclusion lines in a new column right of the
+  division — one line per move, the first two coloured as they land: the polynomial
+  blue, then `(x + 1)` red with `(5x^2 + 5x - 30)` green (the quotient's own colour,
+  teacher, seventh round). The green `factorize completely` lands under the second
+  line with a pale-yellow band on `(5x^2 + 5x - 30)`, and both leave before the last
+  line.
+
+  The beats (2 s each, then a 2 s hold = 32.00 s):
+    B1  Let f(x) = 5x^3 + 10x^2 - 25x - 30  + "Plug in simple integers like 1 and -1
+        until you get f(x) = 0"
+    B2  f(1) = ... = -40 != 0               + "try x = 1"
+    B3  f(-1) = ... = 0                     + "try x = -1" / "-> f(-1) = 0"
+    B4  therefore x + 1 is a factor of f(x) + "factor theorem"
+    B5  no new row: the three rows fade out, the frame is empty
+    B6  no new row: the page lights the printed polynomial pale blue and writes
+        `f(x)` under it, blue (book.json media[].hints / .texts, kept to the end)
+    B7  the textbox, line 1
+    B8  the textbox, line 2
+    B9  the textbox, line 3 — q(x) green, f(x) blue, (x + 1) red
+    B10 "By long division,"
+    B11 the division block, whole, its divisor red / dividend blue / quotient green
+    B12 therefore 5x^3 + 10x^2 - 25x - 30, the polynomial blue as it lands
+    B13 = (x + 1)(5x^2 + 5x - 30), (x + 1) red and the bracket green as it lands
+    B14 no new row: the green "factorize completely" lands under that line and the
+        bracket takes the one pale-yellow band; both leave at 27.66 s
+    B15 = (x + 1)(x - 2)(5x + 15), the key's underline kept
+  No leader and no arrow anywhere.
+-->
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="reveal.css">
+<style>
+  html, body { width: 1600px; height: 674px; }
+  #stage, #camera, .scene { width: 1600px; height: 674px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../../vendor/katex/katex.min.js"></script>
+<script type="module">
+import { P2_STEPS } from "../solutions.js";
+import { boot } from "./reveal.js";
+
+const steps = JSON.parse(JSON.stringify({ steps: P2_STEPS[0].steps }));
+
+/* Where the rows that arrive after the shrink stand: `By long division,` keeps the
+   height p1 gave it, the division hangs under it, and the conclusion's three lines
+   start level with the division's ink in the new column. */
+const TOP_BY_PT = 46.33;
+const TOP_DIV_PT = 69.83;
+/* The new column: its ink starts this far right of the division's ink. */
+const COL_GAP_PT = 14;
+/* The `.ln` indent the book gives every maths row (0.9em of 12.5 px). */
+const INDENT_PT = 11.25;
+
+/* The book's own maths, set at the note's 12.5 pt (`.nbl .katex` is 1em). */
+const kx = (tex) => window.katex.renderToString(tex, { throwOnError: false, output: "html" });
+
+/* The three colours the book uses for the same three objects everywhere: a
+   quotient / a factor is green, a dividend is blue, a divisor is red. */
+const GREEN = "#2e9e4f";
+const BLUE = "#2f6fd0";
+const RED = "#e00000";
+
+boot({
+  id: "p2",
+  region: [480, 202.2],
+  at: [66, 400.6],
+  width: 1600,
+  height: 674,
+  topPt: 0,
+  leftPt: 0,
+  beat: 2.0,
+  tail: 2.0,
+  steps,
+  /* The rows after the shrink are placed by hand: the flow still holds the four
+     trial rows (faded, but they keep their space), so every later row is taken out
+     of the flow and put where the frame has room for it. */
+  arrange: (part, { PT, rows, box }) => {
+    const ab = box.getBoundingClientRect();
+    const at = part.rows.map((r) => ({
+      left: (r.box.left - ab.left) / PT,
+      top: (r.box.top - ab.top) / PT,
+      h: (r.box.bottom - r.box.top) / PT,
+    }));
+    for (const [i, top] of [[3, TOP_BY_PT], [4, TOP_DIV_PT]]) {
+      Object.assign(rows[i].style, {
+        position: "absolute",
+        margin: "0",
+        left: `${at[i].left.toFixed(2)}px`,
+        top: `${top.toFixed(2)}px`,
+      });
+    }
+    const divInkRight = (part.rows[4].ink.right - ab.left) / PT;
+    const colLeft = divInkRight + COL_GAP_PT - INDENT_PT;
+    let top = TOP_DIV_PT;
+    for (const i of [5, 6, 7]) {
+      Object.assign(rows[i].style, {
+        position: "absolute",
+        margin: "0",
+        left: `${colLeft.toFixed(2)}px`,
+        top: `${top.toFixed(2)}px`,
+      });
+      top += at[i].h;
+    }
+  },
+  /* The trial leaves at B5: one second, the same window as the page's own line. */
+  hide: [{ rows: [0, 1, 2], from: 8.0, dur: 1.0 }],
+  /* The new column stands 12–16 pt right of the division's ink (the teacher's rule). */
+  gaps: [{ label: "right column off the division", from: 4, to: 5, min: 12, max: 16 }],
+  /* The ink itself, in the book's three colours: the division's three parts from the
+     beat it lands. Never a band, so the page's own type keeps its weight, its size
+     and its line box. The rectangles are measured from the row's own atoms (the
+     divisor and the dividend share one array row, so no `sub` index tells them
+     apart) — see docs/chapters/sm05b.md. */
+  recolors: [
+    { label: "divisor x + 1 red", row: 4, rect: [23.0, 88.0, 60.0, 110.0], color: RED, from: 20.0 },
+    { label: "dividend blue", row: 4, rect: [66.0, 88.0, 216.0, 110.0], color: BLUE, from: 20.0 },
+    { label: "quotient 5x^2 + 5x - 30 green", row: 4, rect: [110.0, 66.0, 216.0, 88.0], color: GREEN, from: 20.0 },
+    { label: "5x^3 + 10x^2 - 25x - 30 blue", row: 5, sel: ".mk-px", color: BLUE, from: 22.0 },
+    { label: "(x + 1) red", row: 6, sel: ".mk-x1", color: RED, from: 24.0 },
+    { label: "(5x^2 + 5x - 30) green", row: 6, sel: ".mk-q", color: GREEN, from: 24.0 },
+  ],
+  /* One pale-yellow band, on the bracket `(5x^2 + 5x - 30)` the note is about, for
+     the one beat the note is up (teacher, sixth round). It rides BEHIND the green
+     ink, so the ink keeps its colour and only the paper turns yellow, and it leaves
+     with the note before the last line. */
+  marks: [
+    { label: "bracket pale yellow", find: "#abox .ln:nth-child(7) .mk-q", color: "#ffe14d", opacity: 0.55, from: 26.12, to: 27.66, pad: 1.0, padY: 0.6 },
+  ],
+  beats: [
+    {
+      rows: [0],
+      /* Beside the `Let f(x) = ...` line, as the teacher marks it (seventh round).
+         The room right of that line's ink is 480 - 199.69 = 280.31 pt, and the box
+         is 190.8 wide, so it starts 12 pt past the ink (211.69) and ends at 402.49 —
+         75.51 pt inside the frame. It does NOT fit the paper between row 0's ink and
+         the `f(1)` row that follows (36.6 pt tall against 31.55 pt of paper above
+         that row's ink), so it hangs at the frame's own 2 px margin (0.6 pt): the
+         box's lower 5.05 pt lie over the band `f(1)` will take, but the note is gone
+         at 1.66 s and `f(1)` lands at 2.0 s, so no frame shows both (the teacher's
+         "與下一行錯開"). */
+      note: {
+        kind: "box", anchor: { row: 0 }, side: "right",
+        lines: [
+          { html: `Plug in simple integers like 1 and &minus;1` },
+          { html: `until you get ${kx("f(x)")} = 0` },
+        ],
+      },
+    }, /* B1 */
+    {
+      rows: [1], sub: 0,
+      /* Beside the block, nudged up to the row it names: the note sits right of the
+         whole block's ink, so it can never touch either of the block's two rows. */
+      note: { kind: "box", anchor: { row: 1 }, side: "right", dy: -7.3, lines: [{ html: `try ${kx("x")} = 1` }] },
+    }, /* B2 */
+    {
+      rows: [1], sub: 1,
+      /* Two lines now (teacher, seventh round): the trial and the value it gives.
+         `dy` keeps the taller box centred on the `f(-1)` row it names — the box is
+         set beside the whole block's ink (the array's sub-row ink is only the
+         `f(-1)` atoms, 52.8 pt in, which is inside the maths). */
+      note: {
+        kind: "box", anchor: { row: 1 }, side: "right", dy: 8.1,
+        lines: [
+          { html: `try ${kx("x")} = &minus;1` },
+          { html: `&rarr; ${kx("f(-1) = 0")}` },
+        ],
+      },
+    }, /* B3 */
+    {
+      rows: [2],
+      /* `factor theorem` beside the conclusion it explains. The row it names ends at
+         147.39 pt, so the box (80.1 pt wide) starts at 159.39 — the only room beside
+         the trial, because `try x = -1` already holds the block's right-hand column
+         (teacher's own suggestion was that column; the numbers did not fit: 57.9 + 8
+         + 80.1 pt from 360.5 would run past the frame). */
+      note: { kind: "box", anchor: { row: 2 }, side: "right", lines: [{ html: "factor theorem" }] },
+    }, /* B4 */
+    { rows: [] },  /* B5 — the shrink; the panel keeps none of the trial */
+    { rows: [] },  /* B6 — the page's pale-blue beat (book.json hints/texts) */
+    {
+      /* The three-line textbox over the division, kept to the end, so it is measured
+         against every later row. */
+      rows: [],
+      note: {
+        kind: "box", anchor: { row: 4 }, side: "above", dx: 178.76, dy: -4.23, keep: true, linesAt: [6, 7, 8],
+        lines: [
+          { html: `${kx("x+1")} is a factor of ${kx("f(x)")}` },
+          { html: `&rarr; ${kx("f(x) = (x+1)q(x)")} where ${kx("q(x)")} is a polynomial` },
+          /* Each of the three objects in the colour it wears in the division. */
+          { html: `&rarr; <span style="color:${GREEN}">${kx("q(x)")}</span> = <span style="color:${BLUE}">${kx("f(x)")}</span> &divide; <span style="color:${RED}">${kx("(x+1)")}</span>` },
+        ],
+      },
+    }, /* B6 */
+    { rows: [] }, /* B7 — textbox line 2 */
+    { rows: [] }, /* B8 — textbox line 3, in colour */
+    { rows: [3] },  /* B9 */
+    { rows: [4] },  /* B10 — the division, with its three parts coloured */
+    { rows: [5] },  /* B12 — the polynomial blue as it lands */
+    { rows: [6] },  /* B13 — (x + 1) red, the bracket green */
+    {
+      rows: [],
+      note: {
+        /* Under the second conclusion line it explains — the room the last line
+           will take, which has not landed yet: the note is gone by 27.66 s and the
+           last line arrives at 28.0 s. */
+        kind: "box", anchor: { row: 6 }, side: "below", dx: 0,
+        lines: [{ html: `<span style="color:${GREEN}">factorize completely</span>` }],
+      },
+    }, /* B13 */
+    { rows: [7] }, /* B15 */
+  ],
+});
+</script>
+</body>
+</html>

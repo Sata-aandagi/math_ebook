@@ -1,296 +1,390 @@
 {
-  "id": "sm05b",
-  "form": "S4",
-  "code": "SM05 (B)",
-  "title": "More about Polynomials",
-  "topic": "More about Polynomials",
-  "year": 2026,
-  "status": "live",
-  "storage": "sm05b",
-  "widgets": false,
-  "source": {
-    "que": "source/SM05 (B) More about Polynomials (2026) (QUE).pdf",
-    "ans": "source/SM05 (B) More about Polynomials (2026) (ANS).pdf",
-    "ansPageOffset": -1
+ "id": "sm05b",
+ "form": "S4",
+ "code": "SM05 (B)",
+ "title": "More about Polynomials",
+ "topic": "More about Polynomials",
+ "year": 2026,
+ "status": "live",
+ "storage": "sm05b",
+ "widgets": false,
+ "source": {
+  "que": "source/SM05 (B) More about Polynomials (2026) (QUE).pdf",
+  "ans": "source/SM05 (B) More about Polynomials (2026) (ANS).pdf",
+  "ansPageOffset": -1
+ },
+ "sections": [
+  {
+   "id": "ft",
+   "label": "Factor theorem"
   },
-  "sections": [
-    {
-      "id": "ft",
-      "label": "Factor theorem"
-    },
-    {
-      "id": "ch",
-      "label": "Challenge"
-    },
-    {
-      "id": "sf",
-      "label": "Solve f(x) = 0"
-    }
-  ],
-  "continuation": {
-    "top": 96,
-    "x": 48,
-    "width": 499,
-    "bottom": 812
+  {
+   "id": "ch",
+   "label": "Challenge"
   },
-  "extract": {
-    "zoom": 3,
-    "regionX": [
-      66,
-      546
-    ],
-    "footer": 786,
-    "questions": [
-      {
-        "id": "p1",
-        "page": 3,
-        "label": "Practice 1",
-        "section": "ft"
-      },
-      {
-        "id": "p2",
-        "page": 3,
-        "label": "Practice 2",
-        "section": "ft"
-      },
-      {
-        "id": "q1",
-        "page": 3,
-        "label": "1",
-        "section": "ft"
-      },
-      {
-        "id": "q2",
-        "page": 4,
-        "label": "2",
-        "section": "ft"
-      },
-      {
-        "id": "q3",
-        "page": 4,
-        "label": "3",
-        "section": "ft"
-      },
-      {
-        "id": "q4",
-        "page": 4,
-        "label": "4",
-        "section": "ft"
-      },
-      {
-        "id": "q5",
-        "page": 4,
-        "label": "5",
-        "section": "ft"
-      },
-      {
-        "id": "q6",
-        "page": 5,
-        "label": "6",
-        "section": "ft"
-      },
-      {
-        "id": "q7",
-        "page": 5,
-        "label": "7",
-        "section": "ft"
-      },
-      {
-        "id": "q8",
-        "page": 5,
-        "label": "8",
-        "section": "ft"
-      },
-      {
-        "id": "q9",
-        "page": 6,
-        "label": "9",
-        "section": "ft"
-      },
-      {
-        "id": "q10",
-        "page": 6,
-        "label": "10",
-        "section": "ft"
-      },
-      {
-        "id": "q11",
-        "page": 7,
-        "label": "11",
-        "section": "ft"
-      },
-      {
-        "id": "q12",
-        "page": 7,
-        "label": "12",
-        "section": "ft"
-      },
-      {
-        "id": "q13",
-        "page": 7,
-        "label": "13",
-        "section": "ft"
-      },
-      {
-        "id": "q14",
-        "page": 8,
-        "label": "14",
-        "section": "ch"
-      },
-      {
-        "id": "p2b",
-        "page": 10,
-        "label": "Practice 2",
-        "section": "sf"
-      },
-      {
-        "id": "q15",
-        "page": 11,
-        "label": "15",
-        "section": "sf"
-      },
-      {
-        "id": "q16",
-        "page": 12,
-        "label": "16",
-        "section": "sf"
-      },
-      {
-        "id": "q17",
-        "page": 13,
-        "label": "17",
-        "section": "sf"
-      },
-      {
-        "id": "q18",
-        "page": 14,
-        "label": "18",
-        "section": "sf"
-      },
-      {
-        "id": "q19",
-        "page": 15,
-        "label": "19",
-        "section": "sf"
-      },
-      {
-        "id": "q20",
-        "page": 16,
-        "label": "20",
-        "section": "sf"
-      }
-    ],
-    "anchors": {
-      "p1": "Practice\\s*1:",
-      "p2": "Practice\\s*2:",
-      "p2b": "Practice\\s*2:"
-    },
-    "fixedAnchors": {},
-    "overrides": {
-      "q1": {
-        "region": [
-          140,
-          630,
-          512,
-          782
-        ],
-        "space": 90
-      },
-      "q5": {
-        "region": [
-          140,
-          585,
-          512,
-          782
-        ],
-        "square": [
-          525.7,
-          710.7,
-          551.8,
-          736.8
-        ],
-        "space": 40
-      },
-      "q6": {
-        "region": [
-          140,
-          95,
-          512,
-          282
-        ],
-        "square": [
-          525.7,
-          222.5,
-          551.8,
-          248.5
-        ],
-        "space": 50
-      },
-      "q7": {
-        "region": [
-          140,
-          330,
-          512,
-          490
-        ],
-        "square": [
-          525.7,
-          438.5,
-          551.8,
-          464.5
-        ]
-      },
-      "q3": {
-        "space": 32
-      },
-      "q4": {
-        "space": 50
-      },
-      "q8": {
-        "space": 115
-      },
-      "q9": {
-        "space": 212
-      },
-      "q10": {
-        "space": 221
-      },
-      "q11": {
-        "space": 200
-      },
-      "q12": {
-        "space": 150
-      },
-      "q14": {
-        "space": 312
-      },
-      "q19": {
-        "space": 129
-      },
-      "q13": {
-        "space": 196
-      },
-      "p2b": {
-        "region": [
-          66,
-          192,
-          546,
-          782
-        ],
-        "space": 40
-      },
-      "q15": {
-        "space": 20
-      },
-      "q16": {
-        "space": 6
-      },
-      "q18": {
-        "space": 28
-      },
-      "q2": {
-        "space": 12
-      }
-    }
+  {
+   "id": "sf",
+   "label": "Solve f(x) = 0"
   }
+ ],
+ "continuation": {
+  "top": 96,
+  "x": 48,
+  "width": 499,
+  "bottom": 812
+ },
+ "extract": {
+  "zoom": 3,
+  "regionX": [
+   66,
+   546
+  ],
+  "footer": 786,
+  "questions": [
+   {
+    "id": "p1",
+    "page": 3,
+    "label": "Practice 1",
+    "section": "ft"
+   },
+   {
+    "id": "p2",
+    "page": 3,
+    "label": "Practice 2",
+    "section": "ft"
+   },
+   {
+    "id": "q1",
+    "page": 3,
+    "label": "1",
+    "section": "ft"
+   },
+   {
+    "id": "q2",
+    "page": 4,
+    "label": "2",
+    "section": "ft"
+   },
+   {
+    "id": "q3",
+    "page": 4,
+    "label": "3",
+    "section": "ft"
+   },
+   {
+    "id": "q4",
+    "page": 4,
+    "label": "4",
+    "section": "ft"
+   },
+   {
+    "id": "q5",
+    "page": 4,
+    "label": "5",
+    "section": "ft"
+   },
+   {
+    "id": "q6",
+    "page": 5,
+    "label": "6",
+    "section": "ft"
+   },
+   {
+    "id": "q7",
+    "page": 5,
+    "label": "7",
+    "section": "ft"
+   },
+   {
+    "id": "q8",
+    "page": 5,
+    "label": "8",
+    "section": "ft"
+   },
+   {
+    "id": "q9",
+    "page": 6,
+    "label": "9",
+    "section": "ft"
+   },
+   {
+    "id": "q10",
+    "page": 6,
+    "label": "10",
+    "section": "ft"
+   },
+   {
+    "id": "q11",
+    "page": 7,
+    "label": "11",
+    "section": "ft"
+   },
+   {
+    "id": "q12",
+    "page": 7,
+    "label": "12",
+    "section": "ft"
+   },
+   {
+    "id": "q13",
+    "page": 7,
+    "label": "13",
+    "section": "ft"
+   },
+   {
+    "id": "q14",
+    "page": 8,
+    "label": "14",
+    "section": "ch"
+   },
+   {
+    "id": "p2b",
+    "page": 10,
+    "label": "Practice 2",
+    "section": "sf"
+   },
+   {
+    "id": "q15",
+    "page": 11,
+    "label": "15",
+    "section": "sf"
+   },
+   {
+    "id": "q16",
+    "page": 12,
+    "label": "16",
+    "section": "sf"
+   },
+   {
+    "id": "q17",
+    "page": 13,
+    "label": "17",
+    "section": "sf"
+   },
+   {
+    "id": "q18",
+    "page": 14,
+    "label": "18",
+    "section": "sf"
+   },
+   {
+    "id": "q19",
+    "page": 15,
+    "label": "19",
+    "section": "sf"
+   },
+   {
+    "id": "q20",
+    "page": 16,
+    "label": "20",
+    "section": "sf"
+   }
+  ],
+  "anchors": {
+   "p1": "Practice\\s*1:",
+   "p2": "Practice\\s*2:",
+   "p2b": "Practice\\s*2:"
+  },
+  "fixedAnchors": {},
+  "overrides": {
+   "q1": {
+    "region": [
+     140,
+     630,
+     512,
+     782
+    ],
+    "space": 90
+   },
+   "q5": {
+    "region": [
+     140,
+     585,
+     512,
+     782
+    ],
+    "square": [
+     525.7,
+     710.7,
+     551.8,
+     736.8
+    ],
+    "space": 40
+   },
+   "q6": {
+    "region": [
+     140,
+     95,
+     512,
+     282
+    ],
+    "square": [
+     525.7,
+     222.5,
+     551.8,
+     248.5
+    ],
+    "space": 50
+   },
+   "q7": {
+    "region": [
+     140,
+     330,
+     512,
+     490
+    ],
+    "square": [
+     525.7,
+     438.5,
+     551.8,
+     464.5
+    ]
+   },
+   "q3": {
+    "space": 32
+   },
+   "q4": {
+    "space": 50
+   },
+   "q8": {
+    "space": 115
+   },
+   "q9": {
+    "space": 212
+   },
+   "q10": {
+    "space": 221
+   },
+   "q11": {
+    "space": 200
+   },
+   "q12": {
+    "space": 150
+   },
+   "q14": {
+    "space": 312
+   },
+   "q19": {
+    "space": 129
+   },
+   "q13": {
+    "space": 196
+   },
+   "p2b": {
+    "region": [
+     66,
+     192,
+     546,
+     782
+    ],
+    "space": 40
+   },
+   "q15": {
+    "space": 20
+   },
+   "q16": {
+    "space": 6
+   },
+   "q18": {
+    "space": 28
+   },
+   "q2": {
+    "space": 12
+   }
+  }
+ },
+ "media": [
+  {
+   "page": 3,
+   "region": [
+    66,
+    146.9,
+    546,
+    346.2
+   ],
+   "src": "media/guide-p1.mp4",
+   "poster": "media/guide-p1.jpg",
+   "title": "Play the solution of Practice 1",
+   "scrub": {
+    "left": 352,
+    "width": 120,
+    "top": 128
+   },
+   "texts": [
+    {
+     "at": [
+      170.0,
+      108.5
+     ],
+     "tex": "k = \\underline{-41}",
+     "box": true,
+     "from": 8.0,
+     "opacity": 1,
+     "why": "part (a)'s answer printed beside `(a) Find the value of k.` once the clip has finished with it (teacher, 2026-12-02), boxed in a plain black rule (teacher, 2026-12-03): the rule hugs the words by 3.5 pt, its left edge stands 6.0 pt right of that line's ink, its top edge 3.8 pt under the polynomial's ink above, and its bottom edge 2.9 pt above the panel",
+     "fade": 1.0
+    }
+   ]
+  },
+  {
+   "page": 3,
+   "region": [
+    66,
+    400.6,
+    546,
+    602.8
+   ],
+   "src": "media/guide-p2.mp4",
+   "poster": "media/guide-p2.jpg",
+   "title": "Play the solution of Practice 2",
+   "scrub": {
+    "left": 352,
+    "width": 120,
+    "top": 176
+   },
+   "hints": [
+    {
+     "at": [
+      92.0,
+      379.6,
+      218.4,
+      395.5
+     ],
+     "from": 10.0,
+     "color": "#8fc4f0",
+     "opacity": 0.55,
+     "why": "the printed polynomial `5x^3 + 10x^2 - 25x - 30` of `Factorize ...` (ink 93.1..217.3 x 380.5..394.6 pt, from layout.json's page-3 text), lit pale blue for the beat that says the polynomial is f(x) (teacher, 2026-12-03, sixth round); kept to the last frame, so the clip's working is read against the polynomial it is about"
+    }
+   ],
+   "texts": [
+    {
+     "at": [
+      222.0,
+      379.5
+     ],
+     "tex": "\\textcolor{#2f6fd0}{f(x)}",
+     "from": 10.0,
+     "opacity": 1,
+     "why": "the polynomial's name, written in blue right after the pale-blue band and on the printed line's own baseline (teacher, 2026-12-03, sixth round). It cannot stand BELOW the band: the paper between the printed ink (394.6) and the panel top (400.6) is 6.0 pt and a 12.5 px word needs 14 pt; and the reader's page overlay paints UNDER the panel (the panel's own layer is later in the sheet), so anything at x 66..546 with y > 400.6 is hidden. It is kept to the last frame and clears the band by 3.6 pt",
+     "fade": 1.0
+    }
+   ]
+  },
+  {
+   "page": 5,
+   "region": [
+    66,
+    536.3,
+    546,
+    897.0
+   ],
+   "src": "media/guide-q8.mp4",
+   "poster": "media/guide-q8.jpg",
+   "title": "Play the solution of Q8",
+   "scrub": {
+    "left": 352,
+    "width": 120,
+    "top": 336
+   }
+  }
+ ]
 }

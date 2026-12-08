@@ -184,6 +184,27 @@ The proofs are `reference/guides/<id>-<q>-idle.png` (the whole reader) and `-idl
 fresh visit with the saved stroke over the white panel); the side-by-side sheet for the teacher is
 `reference/guide-stills/sm05a-idle-vs-play-v88.png`.
 
+**A clip that sets two printed blocks, retires one and opens a column (sm05b p1).** The same probe
+carries three extensions:
+
+- `baseline_probe <id> <q> --box=2 --read` saves the reader's **second** `.abox` as `<q>-b2-baselines.json`;
+  `--from=K --count=C` compares the stage's rows K…K+C−1 against it, and `--y-only` leaves the horizontal
+  deltas out of the verdict (rows a stage deliberately moves into a new column). sm05b p1:
+  `--from=1 --count=4` for part (a) (worst 0.01 px) and `--box=2 --from=6 --count=3` for the rows of
+  part (b) that keep their place (worst 0.10 px). The header rows are `.hd`, not `.ln`, so they are not
+  in a fixture — count from the first `.ln`.
+- `hint_probe` now walks `media[].texts` as well as `media[].hints`: off at rest, off before its beat,
+  on with the book's opacity after `from + fade`, still on at the last frame, back on a seek, exactly at
+  the book's page point, clear of the panel, an overlay element only, and never mentioned by
+  `export.js` (".media-text" as well as ".media-hint").
+- `guide_audit` reads the stage's own `rowsInfo` / `hidesInfo` / `gapsInfo`: every row's ink must be
+  inside the frame, a declared gap (sm05b p1's `spec.gaps`, the new column off the division) must fall
+  in its window **and** overlap vertically, and rows a stage retires must be at opacity 0 on the last
+  frame. A beat that reveals a whole aligned block is accepted when every row it turns on belongs to a
+  line that beat names. A **pinned region** — one the teacher fixes, like sm05b p1's printed answer
+  area, whose top is 6.57 pt under the last question glyph — declares its own floor (6 pt) with the
+  reason, instead of passing silently under the 8 pt rule.
+
 `release_probe` also proves the **release-moment fallback** (see §2.1 and
 [05-engine-notes.md](05-engine-notes.md)): it refuses every `?v=` data url once with a 500 and demands
 that all 15 page images still appear from the plain urls, that the fallback is logged rather than

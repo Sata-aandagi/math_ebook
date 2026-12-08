@@ -204,6 +204,33 @@ body[data-mode="laser"] #viewport { cursor: crosshair; }
   opacity: 0;
   visibility: hidden;
 }
+/* Printed words a clip hands back to the page (book.json "media[].texts",
+   sm05b p1's `k = -41` beside the question). Page points, the book's own answer
+   type (12.5 px with KaTeX at 1.04em), black ink, and nothing that exports or
+   prints ever sees it. */
+.media-text {
+  position: absolute;
+  pointer-events: none;
+  color: #111111;
+  font: 12.5px/1.32 "Times New Roman", Times, Tinos, "Liberation Serif", serif;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+}
+.media-text .katex { font-size: 1.04em; }
+/* A text the page keeps may be boxed (book.json "media[].texts[].box", teacher
+   2026-12-03): a plain 1 pt black rule hugging the words by 3.5 pt on every side
+   — the same tight box the clips draw around their own notes, so a page overlay
+   and a panel note read as one annotating hand. The inside is left transparent:
+   a colour band drawn under it shows through as the highlight of the box. */
+.media-text.boxed {
+  padding: 3.5px 4px;
+  border: 1px solid #111111;
+  /* The rule must close under the words: KaTeX's inline box for `k = \underline{-41}`
+     is two em tall, and a 1.32 line box would let the underline hang out of the
+     box. Setting the line box to the content's own height keeps every side inside. */
+  line-height: 2;
+}
 /* The video is a compositing layer of its own in some browsers; an explicit
    z-index: 0 keeps it in the panel's own stacking context so the controls
    below can be painted above it (they used not to be, on one teacher's
@@ -225,6 +252,13 @@ body[data-mode="laser"] #viewport { cursor: crosshair; }
   pointer-events: none;
 }
 .media.media-started .media-curtain { visibility: hidden; }
+/* The clip itself (and so its poster) stays invisible until the panel is started.
+   The curtain alone was not enough: a browser that promotes the video to its own
+   compositing layer can paint it over a sibling div, and the poster is the clip's
+   first frame — the answer's opening line (teacher, 2026-12-03). `visibility` is
+   not affected by layer order, so nothing can show the clip before it is played;
+   media.js also sets it inline, so a stale stylesheet cannot undo this. */
+.media:not(.media-started) video { visibility: hidden; }
 /* Sits on the panel's top-right corner so it never covers the panel's own labels;
    media.js moves it in when that corner is close to the page edge. */
 .media-play {
@@ -991,6 +1025,8 @@ body.present .toolbar.dock-bottom { bottom: calc(76px + env(safe-area-inset-bott
   .topbar, .bar-show, .toolbar, .sidebar, .drawer, .gd-modal, .toast, .ctl, .qa-bar, .rev, .ink-sel, .sel-menu, .presenter, .pencil-hover { display: none !important; }
   /* Printing a page keeps the poster it printed before this curtain existed. */
   .media-curtain { display: none !important; }
+  /* Neither a clip's colour band nor the words it hands the page are printed. */
+  .media-hint, .media-text { display: none !important; }
   html, body { overflow: visible; height: auto; background: #fff; }
   #viewport { position: static; overflow: visible; }
   #world { transform: none !important; position: static; width: auto !important; height: auto !important; }

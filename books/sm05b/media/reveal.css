@@ -1,0 +1,147 @@
+/* Shared style for the reveal stages (guide-p3a.html): one printed working
+   revealed line by line, with the thinking beside it.
+
+   The rows reproduce the reader's answer box exactly — .abox padding, .ln
+   padding, .ln.m indent, the 12.5 px serif and KaTeX at 1.04em — so the clip's
+   lines land on the reader's own baselines (tools/qa/baseline_probe.mjs). */
+:root {
+  --ink: #111;
+  --blue: #2456a6;
+  --red: #cf2b2b;
+  --amber: #8a6a2f;
+  --green: #187a3c;
+  --red-ink: #c4172a;
+}
+html, body { margin: 0; padding: 0; overflow: hidden; background: #ffffff; }
+#stage { position: relative; background: #ffffff; }
+#camera { position: absolute; left: 0; top: 0; }
+.scene { position: absolute; inset: 0; overflow: hidden; }
+.layer { position: absolute; inset: 0; }
+.area { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+
+/* ---------- the answer box, exactly as engine/styles.css sets .abox/.ln ---------- */
+.abox {
+  position: relative;
+  padding: 4px 7px 5px;
+  font-family: "Times New Roman", Times, Tinos, "Liberation Serif", serif;
+  font-size: 12.5px;
+  line-height: 1.32;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.abox .katex { font-size: 1.04em; }
+.ln {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  width: max-content;
+  max-width: 100%;
+  column-gap: 0.7em;
+  padding: 0.06em 0.1em 0.5em;
+}
+.ln.m { padding-left: 0.9em; }
+/* A part label ("(a)", "(b)") is a `.ln` so the device can reveal it as a row,
+   but the reader sets it with no line padding and its own small margins
+   (engine/styles.css `.hd`): match that exactly or every row below it shifts. */
+.ln.hd { padding: 0; margin: 0.25em 0 0.1em; font-weight: 400; }
+.ln.hd:first-child { margin-top: 0; }
+.lx { min-width: 0; }
+
+/* ---------- the notes beside the working ---------- */
+/* Type is the book's own 12.5 pt (set from the script); the box grows with it. */
+.note {
+  position: absolute;
+  opacity: 0;
+  background: #ffffff;
+  border: 2px solid var(--blue);
+  border-radius: 10px;
+  padding: 8px 12px 10px;
+  box-shadow: 0 2px 8px rgba(20, 30, 60, 0.08);
+  width: max-content;
+}
+.note.remark { border-color: var(--amber); }
+.note .t {
+  font-family: "Times New Roman", Times, Tinos, "Liberation Serif", serif;
+  font-size: 41.67px;
+  line-height: 1.22;
+  color: var(--ink);
+  white-space: normal;
+}
+.note.remark .t { color: #5b3a00; }
+
+/* ---------- the thinking bubble ---------- */
+/* A plain rectangle — square corners, no cloud — sized to the text's own ink plus
+   3.5 pt on every side (see buildCloud() in reveal.js), so there is no empty
+   shelf inside it. The shape sits half an edge inside the bubble's box and the
+   edge is a non-scaling stroke, so its ink is exactly the box, at every size. */
+.cloud {
+  position: absolute;
+  opacity: 0;
+}
+.cloud-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.cloud-shape {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+.cloud-shape rect {
+  fill: #ffffff;
+  stroke: #000000;
+  stroke-width: 3.2;
+}
+/* ---------- the tight box (p3b): a plain black rectangle hugging its text ---------- */
+/* Sized by the script (ink + 3.5 pt on every side); the shape sits half an edge
+   inside the box and the edge is a non-scaling stroke, so its ink is exactly the
+   box. The node's own rect is the box, which is what the audit measures. */
+.nbox {
+  position: absolute;
+  opacity: 0;
+}
+.nbox-shape {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+.nbox-shape rect {
+  fill: #ffffff;
+  stroke: #000000;
+  stroke-width: 3.2;
+}
+.nbox-in { position: absolute; left: 0; top: 0; }
+.nbl {
+  font-family: "Times New Roman", Times, Tinos, "Liberation Serif", serif;
+  line-height: 1.22;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.nbl .cg { color: var(--green); }
+.nbl .cr { color: var(--red-ink); }
+/* Inside a note line the maths is the line's own size, not KaTeX's 1.21 em: the
+   teacher asked for "ax + b" in italics at the note's 12.5 px, not a larger face. */
+.nbl .katex { font-size: 1em; }
+
+/* The marker band on the working's own line: multiplied under the type, so the
+   printed words stay black and the paper behind them turns blue. */
+.mark {
+  position: absolute;
+  background: #2f6fd0;
+  mix-blend-mode: multiply;
+  border-radius: 2px;
+}
+.cloud .cl {
+  position: absolute;
+  white-space: nowrap;
+  font-family: "Times New Roman", Times, Tinos, "Liberation Serif", serif;
+  font-size: 41.67px;
+  line-height: 1.28;
+  color: var(--ink);
+}
+.cloud .bl { color: var(--blue); }
+.cloud .rd { color: var(--red); }

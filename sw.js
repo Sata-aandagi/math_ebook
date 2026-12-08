@@ -1,7 +1,7 @@
 // Bump on every release so iPads drop the old copy (docs/04-qa-and-release.md).
 // This is also the version every book data url carries: engine/book.js reads it
 // back out of this file, so a release cannot be answered by an older cache.
-const CACHE = "ebooks-v88";
+const CACHE = "ebooks-v101";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -18,8 +18,8 @@ self.addEventListener("activate", (event) => {
          half done. */
       await Promise.allSettled(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
       /* NO clients.claim(). Taking over a page that is already open tears its
-         in-flight requests down — on the very first visit the teacher pressed
-         play and the clip went error → abort → emptied → src fallback, back to
+         in-flight requests down â€” on the very first visit the teacher pressed
+         play and the clip went error â†’ abort â†’ emptied â†’ src fallback, back to
          0 s. The worker serves the NEXT navigation instead; a first visit is
          answered by the network (the data urls are versioned anyway). */
     })()
@@ -125,8 +125,9 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(own().then((hit) => hit || fetch(request, FRESH).then(store)));
     return;
   }
-  /* Everything else — the HTML, the engine's modules and styles, the book's JSON
-     — is network first and never answered by the HTTP cache (FRESH); the worker's
+  /* Everything else â€” the HTML, the engine's modules and styles, the book's JSON
+     â€” is network first and never answered by the HTTP cache (FRESH); the worker's
      own copy is only for the offline load. */
   event.respondWith(fetch(request, FRESH).then(store).catch(own));
 });
+
