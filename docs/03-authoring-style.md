@@ -1020,4 +1020,13 @@ all of it gone before the next row. Three rules came out of it.
   L0.7 / T0.2 / R1.88 / B1.1 pt) because the line box alone would have flattered the clearance. If a label
   is ever asked for again, that geometry is the constraint to report **before** drawing it.
 
+### 10.12 Default animation timing & question-highlight fade-in (teacher rules, 2026-12-10)
+
+Three standing rules apply by default to all `reveal.js` teaching animations across the series:
+
+- **Single-frame textbox or highlight steps run 3.0 s** (`noteBeat: 3.0`, with highlight-only beats flagged `hl: true`). Plain algebra/text steps stay **2.0 s**.
+- **Multi-frame textboxes run 2.0 s per frame.** Any textbox that stays on screen for more than one beat (`keep: true`, `hold > 1`, or a growing `linesAt` box and each of its line-reveal beats) keeps **2.0 s** per frame rather than 3.0 s, since total on-screen time across frames is already ≥ 4–6 s.
+- **Printed-question highlights fade in smoothly.** `engine/viewer/media.js` `paintHints()` eases opacity in with a cubic ease-out (`fadeIn: 0.35` default; `0.30` when synchronised with a clip highlight entering on the same beat) instead of snapping instantly.
+
+
 

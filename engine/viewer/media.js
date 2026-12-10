@@ -111,7 +111,7 @@ export function addMedia(pageNo, overlay) {
         background: hint.color || "#e00000",
       });
       overlay.append(node);
-      return { node, from: hint.from ?? 0, fade: hint.fade || null, max: hint.opacity ?? 0.42 };
+      return { node, from: hint.from ?? 0, fadeIn: hint.fadeIn ?? 0.35, fade: hint.fade || null, max: hint.opacity ?? 0.42 };
     });
     const paintHints = () => {
       const t = video.currentTime || 0;
@@ -119,7 +119,15 @@ export function addMedia(pageNo, overlay) {
          clip has started (or been seeked into). */
       const started = !video.paused || t > 0.02;
       for (const h of hints) {
-        let o = started && t >= h.from ? h.max : 0;
+        let o = 0;
+        if (started && t >= h.from) {
+          if (h.fadeIn > 0) {
+            const u = Math.min(1, Math.max(0, (t - h.from) / h.fadeIn));
+            o = h.max * (1 - (1 - u) ** 3);
+          } else {
+            o = h.max;
+          }
+        }
         if (h.fade) {
           const [f0, f1] = h.fade;
           const k = Math.min(1, Math.max(0, (t - f0) / Math.max(0.001, f1 - f0)));

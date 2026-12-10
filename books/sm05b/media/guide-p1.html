@@ -108,6 +108,7 @@ boot({
   topPt: 0,
   leftPt: 0,
   beat: 2.0,
+  noteBeat: 3.0,
   tail: 2.0,
   steps,
   /* Part (b) to the top, and its last two lines into the right column. */
@@ -147,29 +148,29 @@ boot({
       });
     }
   },
-  /* Part (a) leaves at B5: one second, the same window as the page's k = -41. */
-  hide: [{ rows: [0, 1, 2, 3, 4], from: 8.0, dur: 1.0 }],
+  /* Part (a) leaves at B5 (10.0 s): one second, the same window as the page's k = -41. */
+  hide: [{ rows: [0, 1, 2, 3, 4], from: 10.0, dur: 1.0 }],
   /* The new column stands 12–16 pt right of the division's ink (teacher's rule). */
   gaps: [{ label: "right column off the division", from: 8, to: 9, min: 12, max: 16 }],
   /* One pale-yellow highlight left: the whole bracket `x^2 - x - 42` on the working
      — a band BEHIND the ink, so the green words keep their colour and only the paper
      between them turns yellow. The band over the `don't forget ...` textbox itself
      is gone (teacher, 2026-12-03, fourth round), and the box is not kept, so the
-     band and the note leave together at 25.36-25.66 s, before the last step. */
+     band and the note leave together at 31.36-31.66 s, before the last step. */
   marks: [
-    { label: "bracket pale yellow", find: "#abox .ln:nth-child(10) .mk-bracket", color: "#ffe14d", opacity: 0.55, from: 24.12, to: 25.66, pad: 1.0, padY: 0.6 },
+    { label: "bracket pale yellow", find: "#abox .ln:nth-child(10) .mk-bracket", color: "#ffe14d", opacity: 0.55, from: 26.12, to: 28.66, pad: 1.0, padY: 0.6 },
   ],
   /* The ink itself, in the book's three colours: the division's parts from the beat
      it lands, and the conclusion's three objects from the beat the conclusion lands
      (teacher, 2026-12-03, fifth round: the line arrives already coloured). Never a
      band, so the page's own type keeps its weight, its size and its line box. */
   recolors: [
-    { label: "divisor x - 1 red", row: 8, rect: [23.0, 88.0, 66.0, 110.0], color: RED, from: 20.0 },
-    { label: "dividend blue", row: 8, rect: [71.5, 88.0, 209.0, 110.0], color: BLUE, from: 20.0 },
-    { label: "quotient x^2 - x - 42 green", row: 8, rect: [114.0, 66.0, 209.0, 88.0], color: GREEN, from: 20.0 },
-    { label: "f(x) blue", row: 9, sel: ".mk-fx", color: BLUE, from: 22.0 },
-    { label: "(x - 1) red", row: 9, sel: ".mk-c1", color: RED, from: 22.0 },
-    { label: "bracket (x^2 - x - 42) green", row: 9, sel: ".mk-bracket", color: GREEN, from: 22.0 },
+    { label: "divisor x - 1 red", row: 8, rect: [23.0, 88.0, 66.0, 110.0], color: RED, from: 22.0 },
+    { label: "dividend blue", row: 8, rect: [71.5, 88.0, 209.0, 110.0], color: BLUE, from: 22.0 },
+    { label: "quotient x^2 - x - 42 green", row: 8, rect: [114.0, 66.0, 209.0, 88.0], color: GREEN, from: 22.0 },
+    { label: "f(x) blue", row: 9, sel: ".mk-fx", color: BLUE, from: 24.0 },
+    { label: "(x - 1) red", row: 9, sel: ".mk-c1", color: RED, from: 24.0 },
+    { label: "bracket (x^2 - x - 42) green", row: 9, sel: ".mk-bracket", color: GREEN, from: 24.0 },
   ],
   beats: [
     {
@@ -205,8 +206,8 @@ boot({
         ],
       },
     }, /* B7 */
-    { rows: [] }, /* B8 — textbox line 2 */
-    { rows: [] }, /* B9 — textbox line 3, in colour */
+    { rows: [] }, /* B8 — textbox line 2 (2s, multi-frame box) */
+    { rows: [] }, /* B9 — textbox line 3, in colour (2s, multi-frame box) */
     { rows: [7] },  /* B10 */
     { rows: [8] },  /* B11 — the division, with its three parts coloured */
     { rows: [9] },  /* B12 */

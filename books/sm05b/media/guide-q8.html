@@ -98,6 +98,7 @@ boot({
   topPt: 0,
   leftPt: 0,
   beat: 2.0,
+  noteBeat: 3.0,
   tail: 2.0,
   steps,
   /* Q8's two statements take a rule under them: 1 pt thick, 1.4 pt under the ink
@@ -129,11 +130,11 @@ boot({
        (237.81) on row 1, and from the row's own start to just before the `=` on
        rows 4 and 7 (the `=` is at 307.37 / 298.70: the bands stop 15.8 / 15.8 pt
        short of it). */
-    { label: "A1 polynomial, sub -1", sub: true, rect: [27.25, 29.2, 238.61, 46.0], color: YELLOW, opacity: 0.55, from: 12.12, to: 15.75, row: 1 },
-    { label: "A2 LHS, sub -1", sub: true, rect: [45.6, 100.5, 291.6, 119.2], color: YELLOW, opacity: 0.55, from: 14.12, to: 15.75, row: 4, lhs: true },
-    { label: "f(-5) = 0 pale blue", rect: [246.9, 163.5, 319.5, 180.89], color: LIGHT, opacity: 0.55, from: 20.12, keep: true },
-    { label: "A1 polynomial, sub -5", sub: true, rect: [27.25, 29.2, 238.61, 46.0], color: YELLOW, opacity: 0.55, from: 22.12, to: 25.75, row: 1 },
-    { label: "A2 LHS, sub -5", sub: true, rect: [36.95, 185.85, 282.89, 203.87], color: YELLOW, opacity: 0.55, from: 24.12, to: 25.75, row: 7, lhs: true },
+    { label: "A1 polynomial, sub -1", sub: true, rect: [27.25, 29.2, 238.61, 46.0], color: YELLOW, opacity: 0.55, from: 13.12, to: 18.66, row: 1 },
+    { label: "A2 LHS, sub -1", sub: true, rect: [45.6, 100.5, 291.6, 119.2], color: YELLOW, opacity: 0.55, from: 16.12, to: 18.66, row: 4, lhs: true },
+    { label: "f(-5) = 0 pale blue", rect: [246.9, 163.5, 319.5, 180.89], color: LIGHT, opacity: 0.55, from: 23.12, keep: true },
+    { label: "A1 polynomial, sub -5", sub: true, rect: [27.25, 29.2, 238.61, 46.0], color: YELLOW, opacity: 0.55, from: 26.12, to: 31.66, row: 1 },
+    { label: "A2 LHS, sub -5", sub: true, rect: [36.95, 185.85, 282.89, 203.87], color: YELLOW, opacity: 0.55, from: 29.12, to: 31.66, row: 7, lhs: true },
   ],
   beats: [
     { rows: [0] },  /* B1 */
@@ -153,14 +154,14 @@ boot({
         ],
       },
     }, /* B5 */
-    { rows: [3] },  /* B6 — f(-1) = 0, lit pale blue */
-    { rows: [] },   /* B7 — row 1's polynomial lit, `sub -1` over its tail */
-    { rows: [4] },  /* B8 — the substitution, its LHS lit */
+    { rows: [3], hl: true },  /* B6 — f(-1) = 0, lit pale blue (3s) */
+    { rows: [], hl: true },   /* B7 — row 1's polynomial lit yellow (3s) */
+    { rows: [4], hl: true },  /* B8 — the substitution, its LHS lit yellow (3s) */
     { rows: [5], sub: 0 },  /* B9 */
     { rows: [5], sub: 1 },  /* B10 */
-    { rows: [6] },  /* B11 — f(-5) = 0, lit pale blue */
-    { rows: [] },   /* B12 — row 1's polynomial lit again, `sub -5` */
-    { rows: [7] },  /* B13 — the substitution, its LHS lit */
+    { rows: [6], hl: true },  /* B11 — f(-5) = 0, lit pale blue (3s) */
+    { rows: [], hl: true },   /* B12 — row 1's polynomial lit again (3s) */
+    { rows: [7], hl: true },  /* B13 — the substitution, its LHS lit (3s) */
     { rows: [8], sub: 0 },  /* B14 */
     { rows: [8], sub: 1 },  /* B15 */
     { rows: [9], sub: 0 },  /* B16 */

@@ -52,7 +52,12 @@ export function boot(spec) {
   const LEFT_PT = spec.leftPt || 0;
   const PT = WIDTH / REGION_PT.w;
   const BEAT = spec.beat ?? 2.0;
+  const NOTE_BEAT = spec.noteBeat ?? BEAT;
   const TAIL = spec.tail ?? 2.2;
+  const isMultiFrameBox = (b) => !!(b.note && b.note.kind === "box" && (b.note.keep || (b.note.hold || 1) > 1 || (b.note.linesAt && b.note.linesAt.length > 1)));
+  const isSingleFrameBox = (b) => !!(b.note && b.note.kind === "box" && !isMultiFrameBox(b));
+  const beatDur = (b) => b.dur ?? (isSingleFrameBox(b) || b.hl ? NOTE_BEAT : BEAT);
+  const beatDurs = spec.beats.map(beatDur);
   /* The clock, known before anything is measured. With a cloud, beat 1 carries the
      bubble's first line and the next line is a beat away; the last line holds one
      beat, then the bubble shrinks (1 s) and the working carries on. */
@@ -60,8 +65,8 @@ export function boot(spec) {
   /* The bubble may start a beat or two after row 1, when the first beat has
      other work to do (p3a: the highlights, teacher 2026-12-02). */
   const CLOUD_DELAY = spec.cloud ? (spec.cloud.delay ?? 0) : 0;
-  const CLOUD_END = spec.cloud ? CLOUD_DELAY + spec.cloud.lines.length * CLOUD_DIR + 1.0 : BEAT;
-  const DUR = CLOUD_END + (spec.beats.length - 1) * BEAT + TAIL;
+  const CLOUD_END = spec.cloud ? CLOUD_DELAY + spec.cloud.lines.length * CLOUD_DIR + 1.0 : beatDurs[0];
+  const DUR = CLOUD_END + beatDurs.slice(1).reduce((a, d) => a + d, 0) + TAIL;
 
   const stage = document.getElementById("stage");
   const camera = el("div", "");
@@ -277,7 +282,7 @@ export function boot(spec) {
      Beat 1 reveals row 1; the cloud then grows one line per beat; the working
      carries on after it has shrunk to its last line. */
   function planBeats() {
-    const plan = spec.beats.map((b, i) => ({ ...b, index: i, start: 0, dur: BEAT }));
+    const plan = spec.beats.map((b, i) => ({ ...b, index: i, start: 0, dur: beatDurs[i] }));
     plan[0].start = 0;
     let t;
     if (spec.cloud) {
@@ -291,9 +296,9 @@ export function boot(spec) {
       };
       t = part.cloud.shrinkAt + part.cloud.shrinkDur;
     } else {
-      t = BEAT;
+      t = plan[0].dur;
     }
-    for (let i = 1; i < plan.length; i++) { plan[i].start = t; t += BEAT; }
+    for (let i = 1; i < plan.length; i++) { plan[i].start = t; t += plan[i].dur; }
     part.plan = plan;
     part.end = DUR;
     part.hides = (spec.hide || []).map((h) => ({ ...h, from: h.from ?? 0, dur: h.dur ?? 0.4 }));
@@ -378,6 +383,13 @@ export function boot(spec) {
     b.shape = rect;
     sizeTightBox(b, b.h);
     b.shownH = b.h;
+    if (note.title) {
+      const ttl = el("div", "nbox-title");
+      ttl.innerHTML = note.title.html ?? esc(note.title);
+      ttl.style.fontSize = `${TYPE_PT * PT}px`;
+      ttl.style.bottom = `calc(100% + ${(note.titleGap ?? 3) * PT}px)`;
+      node.append(ttl);
+    }
     return node;
   }
 
@@ -986,12 +998,16 @@ export function boot(spec) {
       layout();
     }
     planBeats();
-    part.beats = part.plan.map((b) => ({
-      ...b,
-      node: null,
-      from: b.note ? b.start + 0.12 : null,
-      to: b.note ? (b.note.keep ? part.end + 5 : b.start + BEAT - 0.34) : null,
-    }));
+    part.beats = part.plan.map((b, i) => {
+      const hold = b.note ? (b.note.hold || 1) : 1;
+      const next = part.plan[i + hold] ? part.plan[i + hold].start : part.end;
+      return {
+        ...b,
+        node: null,
+        from: b.note ? b.start + 0.12 : null,
+        to: b.note ? (b.note.keep ? part.end + 5 : next - 0.34) : null,
+      };
+    });
     /* Built after the beat objects exist: a tight box records its own size and
        rect on the beat it belongs to, which the audit and the report read. */
     part.beats.forEach((b, i) => {
@@ -1013,7 +1029,8 @@ export function boot(spec) {
          row before this beat (sm05b p1's part (a) is gone before the textbox lands,
          so a box over that space covers no ink on screen). */
       const retired = (row) => (part.hides || []).some((h) => h.rows.includes(row) && h.from + (h.dur ?? 0.4) <= b.start + 0.01);
-      const onScreen = (row) => !retired(row) && part.unitAt.some((at, k) => units[k].line === row && at <= b.start);
+      const holdEnd = b.note ? (b.note.keep ? part.end : b.to) : b.start;
+      const onScreen = (row) => !retired(row) && part.unitAt.some((at, k) => units[k].line === row && at <= holdEnd);
       const shown = part.rows.filter((r) => onScreen(r.i));
       /* Measured against the visible rows, not the line's whole box: a note may
          sit beside the empty right part of a row and still cover nothing. */
@@ -1041,6 +1058,7 @@ export function boot(spec) {
     id: spec.id,
     width: WIDTH, height: HEIGHT, fps: FPS, duration: DUR,
     beat: BEAT,
+    noteBeat: NOTE_BEAT,
     ready, render, audit, geometry,
     frameCount: Math.round(DUR * FPS),
     fit: { scale: PT, left: 0 },
@@ -1224,10 +1242,11 @@ export function boot(spec) {
     window.GUIDE.auditRows = audit();
     window.GUIDE.geoRows = geometry();
     window.GUIDE.beats = part.beats.map((b) => ({
-      move: b.index + 1, start: Number(b.start.toFixed(2)), dur: b.dur, rows: b.rows,
+      move: b.index + 1, start: Number(b.start.toFixed(2)), dur: b.dur, rows: b.rows, hl: !!b.hl,
       note: b.note ? {
         text: b.note.text || (b.note.lines || []).map((l) => (l.html || "").replace(/<[^>]+>/g, "")).join(" / "),
-        kind: b.note.kind, from: b.from, to: b.to, keep: !!b.note.keep,
+        kind: b.note.kind, from: b.from, to: b.to, keep: !!b.note.keep, hold: b.note.hold || 1,
+        multiFrame: isMultiFrameBox(b),
       } : null,
       sub: b.sub ?? null,
     }));

@@ -468,6 +468,110 @@ export const Q8_STEPS = [
   },
 ];
 
+/* Practice 2 (Section 2, page 10)'s worked answer, verbatim from the reader's
+   three boxes — (a), (b), (c). Moved out of SOLUTIONS so no cached reader can
+   paint the typed answer boxes behind the clip. */
+export const P2B_STEPS = [
+  {
+    steps: [
+      h("(a)"),
+      m(raw`f(x) = (x^{2}-x+1)(2x^{2}-x-41)+kx+k+42`),
+      t(raw`$\because$ $f(x)$ is divisible by $x-5$.`),
+      ...EQCOLSPLIT(raw`(5^{2}-5+1)[2(5)^{2}-5-41]+k(5)+k+42`, raw`\therefore`, [
+        [raw`\therefore`, "f(5)", "0"],
+        ["", "(5^{2}-5+1)[2(5)^{2}-5-41]+k(5)+k+42", "0"],
+        ["", "84+6k+42", "0"],
+        ["", "6k", "-126"],
+        ["", "k", raw`\underline{-21}`],
+      ], [1, 2]),
+    ],
+  },
+  {
+    steps: [
+      h("(b)"),
+      ...align([
+        m(raw`f(x) = (x^{2}-x+1)(2x^{2}-x-41)-21x+(-21)+42`),
+        m(raw`= (x^{2}-x+1)(2x^{2}-x-41)-21x+21`),
+      ]),
+      CHAIN([
+        ["f(-4)", "=", "[(-4)^{2}-(-4)+1][2(-4)^{2}-(-4)-41]-21(-4)+21"],
+        ["", "=", "0"],
+      ]),
+      m(raw`\therefore\ \underline{x+4\text{ is a factor of }f(x).}`),
+    ],
+  },
+  {
+    steps: [
+      h("(c)"),
+      ...EQSPLIT(raw`(x^{2}-x+1)(2x^{2}-x-41)-21x+21`, [
+        ["f(x)", "0"],
+        ["(x^{2}-x+1)(2x^{2}-x-41)-21x+21", "0"],
+        ["2x^{4}-3x^{3}-38x^{2}+19x-20", "0"],
+        ["(x-5)(x+4)(2x^{2}-x+1)", "0"],
+      ]),
+      m(raw`x = 5\quad\text{or}\quad -4\quad\text{or}\quad 2x^{2}-x+1 = 0`),
+      t(raw`Consider the equation $2x^{2}-x+1 = 0$.`),
+      ...align([
+        m(raw`\Delta = (-1)^{2}-4(2)(1)`),
+        CHAIN([
+          [raw`\phantom{\Delta}`, "=", "-7"],
+          [raw`\phantom{\Delta}`, "<", "0"],
+        ]),
+      ]),
+      t(raw`$\therefore$ The equation $2x^{2}-x+1 = 0$ has nonreal roots.`),
+      m(raw`\therefore\ \underline{\text{The claim is not correct.}}`),
+    ],
+  },
+];
+
+/* Q20 (page 16)'s worked answer, verbatim from the reader's three boxes —
+   (a), (b)(i), (b)(ii). Moved out of SOLUTIONS so no cached reader can paint
+   the typed answer boxes behind the clip. */
+export const Q20_STEPS = [
+  {
+    steps: [
+      h("(a)"),
+      ...align([
+        m(raw`f(x) = (3x^{2}+ax-6)(2x+9)+bx+c`),
+        m(raw`= 6x^{3}+2ax^{2}-12x+27x^{2}+9ax-54+bx+c`),
+        m(raw`= 6x^{3}+(2a+27)x^{2}+(9a+b-12)x+c-54`),
+      ]),
+      m(raw`\therefore 6x^{3}+41x^{2}+52x-53 \equiv 6x^{3}+(2a+27)x^{2}+(9a+b-12)x+c-54`),
+      t(raw`Comparing the coefficients of $x^{2}$ on both sides, we have`),
+      m(EQ([
+        ["2a+27", "41"],
+        ["2a", "14"],
+        ["a", raw`\underline{7}`],
+      ])),
+    ],
+  },
+  {
+    steps: [
+      h("(b)(i)"),
+      t(raw`Let $g(x) = k(3x^{2}+ax-6)+bx+c$, where $k$ is a constant.`),
+      ...align([
+        m(raw`f(x)-g(x)`),
+        m(raw`= (3x^{2}+ax-6)(2x+9)-k(3x^{2}+ax-6)`),
+        m(raw`= (3x^{2}+ax-6)(2x+9-k)`),
+      ]),
+      m(raw`\therefore\ \underline{f(x)-g(x)\text{ is divisible by }3x^{2}+ax-6.}`),
+    ],
+  },
+  {
+    steps: [
+      h("(b)(ii)"),
+      ...EQSPLIT(raw`(3x-2)(x+3)(2x+9-k)`, [
+        ["f(x)-g(x)", "0"],
+        ["(3x^{2}+7x-6)(2x+9-k)", "0"],
+        ["(3x-2)(x+3)(2x+9-k)", "0"],
+      ]),
+      m(raw`\therefore\quad \dfrac{2}{3}\ \text{ is a root of the above equation.}`),
+      t(raw`$\therefore$ Not all the roots of the equation $f(x)-g(x) = 0$ are integers.`),
+      m(raw`\therefore\ \underline{\text{The claim is disagreed.}}`),
+    ],
+  },
+];
+
 export const SOLUTIONS = [
   /* ---------------------------------------------------------------- Practice 1 */
   /* The worked answer is the clip books/sm05b/media/guide-p1: its steps live in
@@ -866,61 +970,10 @@ export const SOLUTIONS = [
   },
 
   /* ---------------------------------------------------------------- Practice 2 (section 2) */
-  {
-    id: "p2b",
-    boxes: [
-      {
-        steps: [
-          h("(a)"),
-          m(raw`f(x) = (x^{2}-x+1)(2x^{2}-x-41)+kx+k+42`),
-          t(raw`$\because$ $f(x)$ is divisible by $x-5$.`),
-          ...EQCOLSPLIT(raw`(5^{2}-5+1)[2(5)^{2}-5-41]+k(5)+k+42`, raw`\therefore`, [
-            [raw`\therefore`, "f(5)", "0"],
-            ["", "(5^{2}-5+1)[2(5)^{2}-5-41]+k(5)+k+42", "0"],
-            ["", "84+6k+42", "0"],
-            ["", "6k", "-126"],
-            ["", "k", raw`\underline{-21}`],
-          ], [1, 2]),
-        ],
-      },
-      {
-        steps: [
-          h("(b)"),
-          ...align([
-            m(raw`f(x) = (x^{2}-x+1)(2x^{2}-x-41)-21x+(-21)+42`),
-            m(raw`= (x^{2}-x+1)(2x^{2}-x-41)-21x+21`),
-          ]),
-          CHAIN([
-            ["f(-4)", "=", "[(-4)^{2}-(-4)+1][2(-4)^{2}-(-4)-41]-21(-4)+21"],
-            ["", "=", "0"],
-          ]),
-          m(raw`\therefore\ \underline{x+4\text{ is a factor of }f(x).}`),
-        ],
-      },
-      {
-        steps: [
-          h("(c)"),
-          ...EQSPLIT(raw`(x^{2}-x+1)(2x^{2}-x-41)-21x+21`, [
-            ["f(x)", "0"],
-            ["(x^{2}-x+1)(2x^{2}-x-41)-21x+21", "0"],
-            ["2x^{4}-3x^{3}-38x^{2}+19x-20", "0"],
-            ["(x-5)(x+4)(2x^{2}-x+1)", "0"],
-          ]),
-          m(raw`x = 5\quad\text{or}\quad -4\quad\text{or}\quad 2x^{2}-x+1 = 0`),
-          t(raw`Consider the equation $2x^{2}-x+1 = 0$.`),
-          ...align([
-            m(raw`\Delta = (-1)^{2}-4(2)(1)`),
-            CHAIN([
-              [raw`\phantom{\Delta}`, "=", "-7"],
-              [raw`\phantom{\Delta}`, "<", "0"],
-            ]),
-          ]),
-          t(raw`$\therefore$ The equation $2x^{2}-x+1 = 0$ has nonreal roots.`),
-          m(raw`\therefore\ \underline{\text{The claim is not correct.}}`),
-        ],
-      },
-    ],
-  },
+  /* The worked answer is the clip books/sm05b/media/guide-p2b: its steps live in
+     P2B_STEPS above, so no browser holding an older solutions.js can draw the
+     typed boxes under the panel. */
+  { id: "p2b", printed: true, boxes: [] },
 
   /* ---------------------------------------------------------------- Q15 */
   {
@@ -1185,51 +1238,8 @@ export const SOLUTIONS = [
   },
 
   /* ---------------------------------------------------------------- Q20 */
-  {
-    id: "q20",
-    boxes: [
-      {
-        steps: [
-          h("(a)"),
-          ...align([
-            m(raw`f(x) = (3x^{2}+ax-6)(2x+9)+bx+c`),
-            m(raw`= 6x^{3}+2ax^{2}-12x+27x^{2}+9ax-54+bx+c`),
-            m(raw`= 6x^{3}+(2a+27)x^{2}+(9a+b-12)x+c-54`),
-          ]),
-          m(raw`\therefore 6x^{3}+41x^{2}+52x-53 \equiv 6x^{3}+(2a+27)x^{2}+(9a+b-12)x+c-54`),
-          t(raw`Comparing the coefficients of $x^{2}$ on both sides, we have`),
-          m(EQ([
-            ["2a+27", "41"],
-            ["2a", "14"],
-            ["a", raw`\underline{7}`],
-          ])),
-        ],
-      },
-      {
-        steps: [
-          h("(b)(i)"),
-          t(raw`Let $g(x) = k(3x^{2}+ax-6)+bx+c$, where $k$ is a constant.`),
-          ...align([
-            m(raw`f(x)-g(x)`),
-            m(raw`= (3x^{2}+ax-6)(2x+9)-k(3x^{2}+ax-6)`),
-            m(raw`= (3x^{2}+ax-6)(2x+9-k)`),
-          ]),
-          m(raw`\therefore\ \underline{f(x)-g(x)\text{ is divisible by }3x^{2}+ax-6.}`),
-        ],
-      },
-      {
-        steps: [
-          h("(b)(ii)"),
-          ...EQSPLIT(raw`(3x-2)(x+3)(2x+9-k)`, [
-            ["f(x)-g(x)", "0"],
-            ["(3x^{2}+7x-6)(2x+9-k)", "0"],
-            ["(3x-2)(x+3)(2x+9-k)", "0"],
-          ]),
-          m(raw`\therefore\quad \dfrac{2}{3}\ \text{ is a root of the above equation.}`),
-          t(raw`$\therefore$ Not all the roots of the equation $f(x)-g(x) = 0$ are integers.`),
-          m(raw`\therefore\ \underline{\text{The claim is disagreed.}}`),
-        ],
-      },
-    ],
-  },
+  /* The worked answer is the clip books/sm05b/media/guide-q20: its steps live in
+     Q20_STEPS above, so no browser holding an older solutions.js can draw the
+     typed boxes under the panel. */
+  { id: "q20", printed: true, boxes: [] },
 ];

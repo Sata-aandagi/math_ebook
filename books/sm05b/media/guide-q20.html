@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SM05 (B) — Question 20 solution (inline)</title>
+<!--
+  The stage behind books/sm05b/media/guide-q20.mp4 — Q20 (page 16), revealed
+  row by row inside its answer region [66, 221.1, 546, 782] pt = 480 x 560.9 pt
+  at 1600 x 1870 px (3.3333 stage px per page pt, 0.02% aspect fit).
+
+  Round 2 (2026-12-10, teacher feedback):
+    - B6 (10s): yellow highlight on printed `f(x) = 6x^3 + 41x^2 + 52x - 53` and
+        row 3 `= 6x^3 + (2a+27)x^2 + (9a+b-12)x + c - 54` before line 4.
+    - B7 (12s): show line 4 and highlight it in the same yellow simultaneously;
+        all yellow highlights fade before B8 (14s).
+    - B8 (14s): `Comparing the coefficients of x^2...` (no textbox); highlight
+        `41x^2` and `(2a+27)x^2` in light blue, fading before (b)(i) (22s).
+    - B12 (22s): printed question (b) blue/red/pink highlights fade in smoothly.
+    - B14 (26s): `(b)(i)` + row 8 with `g(x)` highlighted light blue (plus `k`
+        green, `(3x^2+ax-6)` red, `bx+c` pink).
+    - B15 (28s): `f(x) - g(x)` (no `bx+c` highlights, no textbox); highlight
+        row 1 `f(x) = (3x^2+ax-6)(2x+9)+bx+c` and row 9 `f(x)` in light yellow,
+        and row 9 `g(x)` in light blue.
+    - B16 (30s): `= (3x^2+ax-6)(2x+9) - k(3x^2+ax-6)` (plain black text, no
+        textbox); highlight first term light yellow and second term light blue;
+        all fade before B17 (32s).
+    - B17 (32s): `= (3x^2+ax-6)(2x+9-k)` (plain black text, no textbox).
+
+  Beats (2.0 s each + 2.0 s tail = 52.00 s / 1560 frames).
+-->
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="reveal.css">
+<style>
+  html, body { width: 1600px; height: 1870px; }
+  #stage, #camera, .scene { width: 1600px; height: 1870px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../../vendor/katex/katex.min.js"></script>
+<script type="module">
+import { Q20_STEPS } from "../solutions.js";
+import { boot } from "./reveal.js";
+
+const steps = JSON.parse(JSON.stringify({
+  steps: [...Q20_STEPS[0].steps, ...Q20_STEPS[1].steps, ...Q20_STEPS[2].steps],
+}));
+
+/* Stage-local \htmlClass hooks for highlights (reader tex in solutions.js stays untouched). */
+steps.steps[1].m = steps.steps[1].m.replace(
+  "(3x^{2}+ax-6)(2x+9)+bx+c",
+  String.raw`\htmlClass{mk-div1}{(3x^{2}+ax-6)}\htmlClass{mk-quo1}{(2x+9)}+\htmlClass{mk-rem1}{bx+c}`,
+);
+steps.steps[3].m = steps.steps[3].m.replace(
+  "= 6x^{3}+(2a+27)x^{2}+(9a+b-12)x+c-54",
+  String.raw`\htmlClass{mk-row3}{= 6x^{3}+(2a+27)x^{2}+(9a+b-12)x+c-54}`,
+);
+steps.steps[4].m = steps.steps[4].m
+  .replace(
+    "6x^{3}+41x^{2}+52x-53 \\equiv 6x^{3}+(2a+27)x^{2}+(9a+b-12)x+c-54",
+    String.raw`\htmlClass{mk-row4}{6x^{3}+\htmlClass{mk-x2l}{41x^{2}}+52x-53 \equiv 6x^{3}+\htmlClass{mk-x2r}{(2a+27)x^{2}}+(9a+b-12)x+c-54}`,
+  );
+steps.steps[8].t = steps.steps[8].t.replace(
+  "g(x) = k(3x^{2}+ax-6)+bx+c",
+  String.raw`\htmlClass{mk-gx}{g(x)} = \htmlClass{mk-k}{k}\htmlClass{mk-div2}{(3x^{2}+ax-6)}+\htmlClass{mk-rem2}{bx+c}`,
+);
+steps.steps[9].m = steps.steps[9].m.replace(
+  "f(x)-g(x)",
+  String.raw`\htmlClass{mk-fx9}{f(x)}-\htmlClass{mk-gx9}{g(x)}`,
+);
+steps.steps[10].m = steps.steps[10].m.replace(
+  "(3x^{2}+ax-6)(2x+9)-k(3x^{2}+ax-6)",
+  String.raw`\htmlClass{mk-t1}{(3x^{2}+ax-6)(2x+9)}-\htmlClass{mk-t2}{k(3x^{2}+ax-6)}`,
+);
+steps.steps[15].m = steps.steps[15].m.replace(
+  "(3x^{2}+7x-6)",
+  String.raw`\htmlClass{mk-quad}{(3x^{2}+7x-6)}`,
+);
+steps.steps[16].m = steps.steps[16].m.replace(
+  "(3x-2)",
+  String.raw`\htmlClass{mk-fac32}{(3x-2)}`,
+);
+steps.steps[17].m = steps.steps[17].m.replace(
+  String.raw`\dfrac{2}{3}`,
+  String.raw`\htmlClass{mk-root}{\dfrac{2}{3}}`,
+);
+
+const kx = (tex) => window.katex.renderToString(tex, { throwOnError: false, output: "html", trust: () => true });
+
+const LIGHT = "#8fc4f0";
+const BLUE = "#2f6fd0";
+const YELLOW = "#ffe14d";
+const RED = "#e00000";
+const GREEN = "#2e9e4f";
+const PINK = "#ec4899";
+
+boot({
+  id: "q20",
+  region: [480, 560.9],
+  at: [66, 221.1],
+  width: 1600,
+  height: 1870,
+  topPt: 0,
+  leftPt: 0,
+  beat: 2.0,
+  noteBeat: 3.0,
+  tail: 2.0,
+  steps,
+  marks: [
+    /* B2-B3: division algorithm textbox word highlights (3.12-7.66 s; B2 is 2s multi-frame). */
+    { label: "box divisor light red", find: "#box-1 .hl-div", color: RED, opacity: 0.40, from: 3.12, to: 7.66, front: true, pad: 0.8, padY: 0.4 },
+    { label: "box quotient light green", find: "#box-1 .hl-quo", color: GREEN, opacity: 0.40, from: 3.12, to: 7.66, front: true, pad: 0.8, padY: 0.4 },
+    { label: "box remainder light pink", find: "#box-1 .hl-rem", color: PINK, opacity: 0.42, from: 3.12, to: 7.66, front: true, pad: 0.8, padY: 0.4 },
+
+    /* B3: row 1 corresponding parts appear WITH row 1 (5.00-7.66 s). */
+    { label: "row1 divisor light red", row: 1, sel: ".mk-div1", color: RED, opacity: 0.40, from: 5.00, to: 7.66, pad: 0.05, padY: 0.5 },
+    { label: "row1 quotient light green", row: 1, sel: ".mk-quo1", color: GREEN, opacity: 0.40, from: 5.00, to: 7.66, pad: 0.05, padY: 0.5 },
+    { label: "row1 remainder light pink", row: 1, sel: ".mk-rem1", color: PINK, opacity: 0.42, from: 5.00, to: 7.66, pad: 0.6, padY: 0.5 },
+
+    /* B6-B7: equate f(x) from question with row 3, then show & highlight row 4 together in light yellow (14.00 / 17.00 -> 19.66 s). */
+    { label: "row3 grouped f(x) yellow", sub: true, row: 3, sel: ".mk-row3", color: YELLOW, opacity: 0.55, from: 14.00, to: 19.66, pad: 0.8, padY: 0.5 },
+    { label: "row4 identity yellow", sub: true, row: 4, sel: ".mk-row4", color: YELLOW, opacity: 0.55, from: 17.00, to: 19.66, pad: 0.8, padY: 0.5 },
+
+    /* B8-B11: comparing coefficients of x^2 — light blue on 41x^2 and (2a+27)x^2, fading out before (b)(i) (20.12-28.66 s). */
+    { label: "41x^2 light blue", row: 4, sel: ".mk-x2l", color: LIGHT, opacity: 0.55, from: 20.12, to: 28.66, pad: 0.8, padY: 0.5 },
+    { label: "(2a+27)x^2 light blue", row: 4, sel: ".mk-x2r", color: LIGHT, opacity: 0.55, from: 20.12, to: 28.66, pad: 0.8, padY: 0.5 },
+
+    /* B14: row 8 corresponding parts appear WITH row 8 (34.00-36.66 s): g(x) light blue, k green, divisor red, remainder pink. */
+    { label: "row8 g(x) light blue", row: 8, sel: ".mk-gx", color: LIGHT, opacity: 0.55, from: 34.00, to: 36.66, pad: 0.6, padY: 0.5 },
+    { label: "row8 k light green", row: 8, sel: ".mk-k", color: GREEN, opacity: 0.40, from: 34.00, to: 36.66, pad: 0.05, padY: 0.5 },
+    { label: "row8 divisor light red", row: 8, sel: ".mk-div2", color: RED, opacity: 0.40, from: 34.00, to: 36.66, pad: 0.05, padY: 0.5 },
+    { label: "row8 remainder light pink", row: 8, sel: ".mk-rem2", color: PINK, opacity: 0.42, from: 34.00, to: 36.66, pad: 0.6, padY: 0.5 },
+
+    /* B15-B16: f(x) - g(x) substitution — row 1 f(x)=... + row 9 f(x) + row 10 term 1 light yellow;
+       row 8 g(x)=... + row 9 g(x) + row 10 term 2 light blue; all fade out at 42.66 s before row 11 (43.00 s). */
+    { label: "row1 f(x) eq light yellow", sub: true, rect: [17.4, 21.9, 240.3, 39.3], color: YELLOW, opacity: 0.55, from: 37.12, to: 42.66, row: 1 },
+    { label: "row8 g(x) eq light blue", rect: [27.3, 219.6, 209.7, 236.7], color: LIGHT, opacity: 0.55, from: 37.12, to: 42.66, row: 8 },
+    { label: "row9 f(x) light yellow", sub: true, row: 9, sel: ".mk-fx9", color: YELLOW, opacity: 0.55, from: 37.12, to: 42.66, pad: 0.6, padY: 0.5 },
+    { label: "row9 g(x) light blue", row: 9, sel: ".mk-gx9", color: LIGHT, opacity: 0.55, from: 37.12, to: 42.66, pad: 0.6, padY: 0.5 },
+    { label: "row10 term1 light yellow", sub: true, row: 10, sel: ".mk-t1", color: YELLOW, opacity: 0.55, from: 40.00, to: 42.66, pad: 0.6, padY: 0.5 },
+    { label: "row10 term2 light blue", row: 10, sel: ".mk-t2", color: LIGHT, opacity: 0.55, from: 40.00, to: 42.66, pad: 0.6, padY: 0.5 },
+
+    /* B20-B21: highlight a = 7 (row 6.2) and (3x^2+ax-6)(2x+9-k) (row 11) in light yellow (49.12-54.66 s; B20 & B21 each 3s). */
+    { label: "a = 7 light yellow", sub: true, rect: [59.1, 176.8, 104.9, 192.2], color: YELLOW, opacity: 0.55, from: 49.12, to: 54.66, row: 6 },
+    { label: "row11 factored f-g yellow", sub: true, rect: [31.2, 293.4, 184.5, 310.8], color: YELLOW, opacity: 0.55, from: 49.12, to: 54.66, row: 11 },
+
+    /* B22: highlight (3x^2 + 7x - 6) in row 15 in light yellow (55.12-57.66 s; B22 is 3s). */
+    { label: "3x^2+7x-6 light yellow", sub: true, row: 15, sel: ".mk-quad", color: YELLOW, opacity: 0.55, from: 55.12, to: 57.66, pad: 0.8, padY: 0.5 },
+
+    /* B23: pale blue (kept) on (3x - 2) in row 16 and 2/3 in row 17 (58.12 s -> end). */
+    { label: "(3x-2) pale blue", row: 16, sel: ".mk-fac32", color: LIGHT, opacity: 0.55, from: 58.12, keep: true, pad: 0.8, padY: 0.5 },
+    { label: "2/3 pale blue", rect: [42.0, 434.5, 54.6, 461.6], color: LIGHT, opacity: 0.55, from: 58.12, keep: true, row: 17 },
+  ],
+  beats: [
+    { rows: [], hl: true }, /* B1 (0s, 3s) — printed question (a) highlights fade in */
+    {
+      rows: [],
+      note: {
+        kind: "box", anchor: { row: 1 }, side: "right", hold: 2,
+        lines: [
+          { html: `division algorithm:` },
+          { html: `<span class="hl-div">divisor</span> &times; <span class="hl-quo">quotient</span> + <span class="hl-rem">remainder</span>` },
+        ],
+      },
+    }, /* B2 (3s, 3s) */
+    { rows: [0, 1], hl: true }, /* B3 (6s, 3s) */
+    {
+      rows: [2],
+      note: {
+        kind: "box", anchor: { row: 2 }, side: "right",
+        lines: [{ html: `expand` }],
+      },
+    }, /* B4 (9s, 3s) */
+    {
+      rows: [3],
+      note: {
+        kind: "box", anchor: { row: 3 }, side: "right",
+        lines: [{ html: `group like terms` }],
+      },
+    }, /* B5 (12s, 3s) */
+    { rows: [], hl: true }, /* B6 (15s, 3s) — yellow on printed f(x)=... and row 3 */
+    { rows: [4], hl: true }, /* B7 (18s, 3s) — show & highlight row 4 in yellow together */
+    { rows: [5], hl: true }, /* B8 (21s, 3s) — Comparing x^2; light blue on 41x^2 & (2a+27)x^2 until (b)(i) */
+    { rows: [6], sub: 0 }, /* B9 (24s, 2s) */
+    { rows: [6], sub: 1 }, /* B10 (26s, 2s) */
+    { rows: [6], sub: 2 }, /* B11 (28s, 2s) */
+    { rows: [], hl: true }, /* B12 (30s, 3s) — printed question (b) highlights fade in */
+    {
+      rows: [],
+      note: {
+        kind: "box", anchor: { row: 8 }, side: "below", alignX: 30, hold: 2,
+        lines: [
+          { html: `<span style="color:${BLUE}">${kx("g(x)")}</span> &amp; <span style="color:${RED}">divisor</span> are both quadratic (${kx("\\deg = 2")})` },
+          { html: `${kx(`\\deg(\\textcolor{${BLUE}}{g(x)}) = \\deg(\\textcolor{${RED}}{\\text{divisor}}) + \\deg(\\textcolor{${GREEN}}{\\text{quotient}})`)}` },
+          { html: `&rArr; ${kx(`\\deg(\\textcolor{${GREEN}}{\\text{quotient}}) = 2 - 2 = 0`)}` },
+          { html: `&there4; <span style="color:${GREEN}">quotient</span> is a constant <span style="color:${GREEN}">${kx("k")}</span>` },
+        ],
+      },
+    }, /* B13 (33s, 3s) — degree reasoning box below row 8, held through B14 */
+    { rows: [7, 8], hl: true }, /* B14 (36s, 3s) — (b)(i) + row 8 (g(x) blue, k green, divisor red, remainder pink) */
+    { rows: [9], hl: true }, /* B15 (39s, 3s) — f(x) - g(x) (row 1 & f(x) yellow, row 8 & g(x) light blue) */
+    { rows: [10], hl: true }, /* B16 (42s, 3s) — term 1 yellow, term 2 light blue (plain text, no textbox) */
+    { rows: [11] }, /* B17 (45s, 2s) — (3x^2+ax-6)(2x+9-k) (plain text, no textbox) */
+    { rows: [12] }, /* B18 (47s, 2s) */
+    { rows: [13, 14] }, /* B19 (49s, 2s) */
+    { rows: [], hl: true }, /* B20 (51s, 3s) — yellow highlight on a = 7 and row 11 */
+    {
+      rows: [15],
+      note: {
+        kind: "box", anchor: { row: 15 }, side: "right",
+        lines: [{ html: `sub ${kx("a = 7")}` }],
+      },
+    }, /* B21 (54s, 3s) */
+    {
+      rows: [16],
+      note: {
+        kind: "box", anchor: { row: 16 }, side: "right",
+        lines: [{ html: `factorize ${kx("3x^{2}+7x-6")}` }],
+      },
+    }, /* B22 (57s, 3s) */
+    {
+      rows: [17],
+      note: {
+        kind: "box", anchor: { row: 17 }, side: "right",
+        lines: [
+          { html: `${kx("3x-2 = 0")} &rArr; ${kx("x = \\tfrac{2}{3}")}` },
+          { html: `<span style="color:${RED}">not an integer!</span>` },
+        ],
+      },
+    }, /* B23 (60s, 3s) */
+    { rows: [18] }, /* B24 (63s, 2s) */
+    { rows: [19] }, /* B25 (65s, 2s) */
+  ],
+});
+</script>
+</body>
+</html>

@@ -273,11 +273,10 @@
    "p2b": {
     "region": [
      66,
-     192,
+     206.5,
      546,
-     782
-    ],
-    "space": 40
+     853.3
+    ]
    },
    "q15": {
     "space": 20
@@ -318,7 +317,7 @@
      ],
      "tex": "k = \\underline{-41}",
      "box": true,
-     "from": 8.0,
+     "from": 10.0,
      "opacity": 1,
      "why": "part (a)'s answer printed beside `(a) Find the value of k.` once the clip has finished with it (teacher, 2026-12-02), boxed in a plain black rule (teacher, 2026-12-03): the rule hugs the words by 3.5 pt, its left edge stands 6.0 pt right of that line's ink, its top edge 3.8 pt under the polynomial's ink above, and its bottom edge 2.9 pt above the panel",
      "fade": 1.0
@@ -349,7 +348,8 @@
       218.4,
       395.5
      ],
-     "from": 10.0,
+     "from": 14.0,
+     "fadeIn": 0.35,
      "color": "#8fc4f0",
      "opacity": 0.55,
      "why": "the printed polynomial `5x^3 + 10x^2 - 25x - 30` of `Factorize ...` (ink 93.1..217.3 x 380.5..394.6 pt, from layout.json's page-3 text), lit pale blue for the beat that says the polynomial is f(x) (teacher, 2026-12-03, sixth round); kept to the last frame, so the clip's working is read against the polynomial it is about"
@@ -362,7 +362,7 @@
       379.5
      ],
      "tex": "\\textcolor{#2f6fd0}{f(x)}",
-     "from": 10.0,
+     "from": 14.0,
      "opacity": 1,
      "why": "the polynomial's name, written in blue right after the pale-blue band and on the printed line's own baseline (teacher, 2026-12-03, sixth round). It cannot stand BELOW the band: the paper between the printed ink (394.6) and the panel top (400.6) is 6.0 pt and a 12.5 px word needs 14 pt; and the reader's page overlay paints UNDER the panel (the panel's own layer is later in the sheet), so anything at x 66..546 with y > 400.6 is hidden. It is kept to the last frame and clears the band by 3.6 pt",
      "fade": 1.0
@@ -385,6 +385,299 @@
     "width": 120,
     "top": 336
    }
+  },
+  {
+   "page": 10,
+   "region": [
+    66,
+    206.5,
+    546,
+    853.3
+   ],
+   "src": "media/guide-p2b.mp4",
+   "poster": "media/guide-p2b.jpg",
+   "title": "Play the solution of Practice 2",
+   "scrub": {
+    "left": 352,
+    "width": 120,
+    "top": 618
+   },
+   "hints": [
+    {
+     "at": [
+      335.3,
+      94.3,
+      446.7,
+      108.5
+     ],
+     "from": 0.0,
+     "fadeIn": 0.35,
+     "fade": [
+      7.4,
+      7.75
+     ],
+     "color": "#e00000",
+     "opacity": 0.4,
+     "why": "printed `divided by x^2 - x + 1` (ink 336.33..446.00 x 95.33..107.67 pt, comma excluded at 447.33), light red fading in for the opening division-algorithm sequence (B1-B3), fading out before B4 at 8.0 s"
+    },
+    {
+     "at": [
+      472.7,
+      94.3,
+      516.0,
+      108.5
+     ],
+     "from": 0.0,
+     "fadeIn": 0.35,
+     "fade": [
+      7.4,
+      7.75
+     ],
+     "color": "#2e9e4f",
+     "opacity": 0.4,
+     "why": "printed `quotient` (ink 473.67..515.00 x 97.33..107.67 pt), light green fading in, same window as the other opening question hints"
+    },
+    {
+     "at": [
+      118.3,
+      112.3,
+      186.7,
+      125.0
+     ],
+     "from": 0.0,
+     "fadeIn": 0.35,
+     "fade": [
+      7.4,
+      7.75
+     ],
+     "color": "#2e9e4f",
+     "opacity": 0.4,
+     "why": "printed `2x^2 - x - 41` (ink 119.33..185.67 x 113.33..123.33 pt), light green fading in, paired with `quotient`"
+    },
+    {
+     "at": [
+      43.3,
+      112.3,
+      95.3,
+      125.0
+     ],
+     "from": 0.0,
+     "fadeIn": 0.35,
+     "fade": [
+      7.4,
+      7.75
+     ],
+     "color": "#ec4899",
+     "opacity": 0.42,
+     "why": "printed `remainder` (ink 44.33..94.33 x 115.00..123.67 pt), light pink fading in, same window as the other opening question hints"
+    },
+    {
+     "at": [
+      216.3,
+      112.3,
+      279.3,
+      125.0
+     ],
+     "from": 0.0,
+     "fadeIn": 0.35,
+     "fade": [
+      7.4,
+      7.75
+     ],
+     "color": "#ec4899",
+     "opacity": 0.42,
+     "why": "printed `kx + k + 42` (ink 217.33..278.33 x 115.00..123.67 pt), light pink fading in, paired with `remainder`"
+    }
+   ]
+  },
+  {
+   "page": 16,
+   "region": [
+    66,
+    221.1,
+    546,
+    782
+   ],
+   "src": "media/guide-q20.mp4",
+   "poster": "media/guide-q20.jpg",
+   "title": "Play the solution of Q20",
+   "scrub": {
+    "left": 352,
+    "width": 120,
+    "top": 535
+   },
+   "hints": [
+    {
+     "at": [
+      333.3,
+      75.3,
+      459.7,
+      89.3
+     ],
+     "from": 0.0,
+     "fadeIn": 0.35,
+     "fade": [
+      7.4,
+      7.75
+     ],
+     "color": "#e00000",
+     "opacity": 0.4,
+     "why": "printed `divided by 3x^2 + ax - 6` (ink 334.33..458.99 x 76.33..88.33 pt, comma excluded at 460.32), light red for the opening division-algorithm sequence (B1-B3), fading out before B4 at 8.0 s"
+    },
+    {
+     "at": [
+      480.0,
+      75.3,
+      528.0,
+      89.3
+     ],
+     "from": 0.0,
+     "fadeIn": 0.35,
+     "fade": [
+      7.4,
+      7.75
+     ],
+     "color": "#2e9e4f",
+     "opacity": 0.4,
+     "why": "printed `quotient` (ink 480.99..526.99 x 78.00..88.33 pt), light green, opening division-algorithm sequence"
+    },
+    {
+     "at": [
+      161.3,
+      94.3,
+      196.7,
+      106.0
+     ],
+     "from": 0.0,
+     "fadeIn": 0.35,
+     "fade": [
+      7.4,
+      7.75
+     ],
+     "color": "#2e9e4f",
+     "opacity": 0.4,
+     "why": "printed `2x + 9` (ink 162.33..195.66 x 95.66..104.33 pt), light green, paired with `quotient`"
+    },
+    {
+     "at": [
+      86.3,
+      94.3,
+      138.3,
+      106.0
+     ],
+     "from": 0.0,
+     "fadeIn": 0.35,
+     "fade": [
+      7.4,
+      7.75
+     ],
+     "color": "#ec4899",
+     "opacity": 0.42,
+     "why": "printed `remainder` (ink 87.33..137.33 x 95.66..104.33 pt), light pink, opening division-algorithm sequence"
+    },
+    {
+     "at": [
+      226.0,
+      94.3,
+      260.7,
+      106.0
+     ],
+     "from": 0.0,
+     "fadeIn": 0.35,
+     "fade": [
+      7.4,
+      7.75
+     ],
+     "color": "#ec4899",
+     "opacity": 0.42,
+     "why": "printed `bx + c` (ink 226.99..259.66 x 95.66..104.33 pt), light pink, paired with `remainder`"
+    },
+    {
+     "at": [
+      87.7,
+      75.3,
+      249.3,
+      89.7
+     ],
+     "from": 14.0,
+     "fadeIn": 0.3,
+     "fade": [
+      19.4,
+      19.75
+     ],
+     "color": "#ffe14d",
+     "opacity": 0.55,
+     "why": "printed `f(x) = 6x^3 + 41x^2 + 52x - 53` (ink 88.66..248.33 x 76.33..88.66 pt, period excluded at 250.33), light yellow during B6-B7 together with row 3 and row 4 before fading out ahead of B8 (20.0 s)"
+    },
+    {
+     "at": [
+      111.7,
+      130.0,
+      137.0,
+      144.0
+     ],
+     "from": 29.0,
+     "fadeIn": 0.35,
+     "fade": [
+      36.4,
+      36.75
+     ],
+     "color": "#8fc4f0",
+     "opacity": 0.55,
+     "why": "printed `g(x)` in part (b) (ink 112.66..136.00 x 132.00..143.00 pt), pale blue fading in for the degree-reasoning sequence (B12-B14)"
+    },
+    {
+     "at": [
+      168.7,
+      130.0,
+      273.7,
+      144.0
+     ],
+     "from": 29.0,
+     "fadeIn": 0.35,
+     "fade": [
+      36.4,
+      36.75
+     ],
+     "color": "#8fc4f0",
+     "opacity": 0.55,
+     "why": "printed `quadratic polynomial` in part (b) (ink 169.66..272.66 x 132.00..142.66 pt), pale blue fading in, paired with `g(x)` (deg = 2)"
+    },
+    {
+     "at": [
+      402.7,
+      129.3,
+      528.5,
+      144.0
+     ],
+     "from": 29.0,
+     "fadeIn": 0.35,
+     "fade": [
+      36.4,
+      36.75
+     ],
+     "color": "#e00000",
+     "opacity": 0.4,
+     "why": "printed `divided by 3x^2 + ax - 6` in part (b) (ink 403.66..527.99 x 130.33..142.66 pt, comma excluded at 528.99), light red fading in, divisor (deg = 2)"
+    },
+    {
+     "at": [
+      91.3,
+      148.3,
+      192.2,
+      160.0
+     ],
+     "from": 29.0,
+     "fadeIn": 0.35,
+     "fade": [
+      36.4,
+      36.75
+     ],
+     "color": "#ec4899",
+     "opacity": 0.42,
+     "why": "printed `remainder is bx + c` in part (b) (ink 92.33..191.66 x 149.66..158.33 pt, period excluded at 192.66), light pink fading in, same remainder as f(x)"
+    }
+   ]
   }
  ]
 }

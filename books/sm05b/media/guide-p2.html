@@ -100,6 +100,7 @@ boot({
   topPt: 0,
   leftPt: 0,
   beat: 2.0,
+  noteBeat: 3.0,
   tail: 2.0,
   steps,
   /* The rows after the shrink are placed by hand: the flow still holds the four
@@ -133,8 +134,8 @@ boot({
       top += at[i].h;
     }
   },
-  /* The trial leaves at B5: one second, the same window as the page's own line. */
-  hide: [{ rows: [0, 1, 2], from: 8.0, dur: 1.0 }],
+  /* The trial leaves at B5 (12.0 s): one second, the same window as the page's own line. */
+  hide: [{ rows: [0, 1, 2], from: 12.0, dur: 1.0 }],
   /* The new column stands 12–16 pt right of the division's ink (the teacher's rule). */
   gaps: [{ label: "right column off the division", from: 4, to: 5, min: 12, max: 16 }],
   /* The ink itself, in the book's three colours: the division's three parts from the
@@ -143,19 +144,19 @@ boot({
      divisor and the dividend share one array row, so no `sub` index tells them
      apart) — see docs/chapters/sm05b.md. */
   recolors: [
-    { label: "divisor x + 1 red", row: 4, rect: [23.0, 88.0, 60.0, 110.0], color: RED, from: 20.0 },
-    { label: "dividend blue", row: 4, rect: [66.0, 88.0, 216.0, 110.0], color: BLUE, from: 20.0 },
-    { label: "quotient 5x^2 + 5x - 30 green", row: 4, rect: [110.0, 66.0, 216.0, 88.0], color: GREEN, from: 20.0 },
-    { label: "5x^3 + 10x^2 - 25x - 30 blue", row: 5, sel: ".mk-px", color: BLUE, from: 22.0 },
-    { label: "(x + 1) red", row: 6, sel: ".mk-x1", color: RED, from: 24.0 },
-    { label: "(5x^2 + 5x - 30) green", row: 6, sel: ".mk-q", color: GREEN, from: 24.0 },
+    { label: "divisor x + 1 red", row: 4, rect: [23.0, 88.0, 60.0, 110.0], color: RED, from: 25.0 },
+    { label: "dividend blue", row: 4, rect: [66.0, 88.0, 216.0, 110.0], color: BLUE, from: 25.0 },
+    { label: "quotient 5x^2 + 5x - 30 green", row: 4, rect: [110.0, 66.0, 216.0, 88.0], color: GREEN, from: 25.0 },
+    { label: "5x^3 + 10x^2 - 25x - 30 blue", row: 5, sel: ".mk-px", color: BLUE, from: 27.0 },
+    { label: "(x + 1) red", row: 6, sel: ".mk-x1", color: RED, from: 29.0 },
+    { label: "(5x^2 + 5x - 30) green", row: 6, sel: ".mk-q", color: GREEN, from: 29.0 },
   ],
   /* One pale-yellow band, on the bracket `(5x^2 + 5x - 30)` the note is about, for
      the one beat the note is up (teacher, sixth round). It rides BEHIND the green
      ink, so the ink keeps its colour and only the paper turns yellow, and it leaves
      with the note before the last line. */
   marks: [
-    { label: "bracket pale yellow", find: "#abox .ln:nth-child(7) .mk-q", color: "#ffe14d", opacity: 0.55, from: 26.12, to: 27.66, pad: 1.0, padY: 0.6 },
+    { label: "bracket pale yellow", find: "#abox .ln:nth-child(7) .mk-q", color: "#ffe14d", opacity: 0.55, from: 31.12, to: 33.66, pad: 1.0, padY: 0.6 },
   ],
   beats: [
     {
@@ -207,7 +208,7 @@ boot({
       note: { kind: "box", anchor: { row: 2 }, side: "right", lines: [{ html: "factor theorem" }] },
     }, /* B4 */
     { rows: [] },  /* B5 — the shrink; the panel keeps none of the trial */
-    { rows: [] },  /* B6 — the page's pale-blue beat (book.json hints/texts) */
+    { rows: [], hl: true },  /* B6 — the page's pale-blue beat (3s, book.json hints/texts) */
     {
       /* The three-line textbox over the division, kept to the end, so it is measured
          against every later row. */
@@ -222,8 +223,8 @@ boot({
         ],
       },
     }, /* B6 */
-    { rows: [] }, /* B7 — textbox line 2 */
-    { rows: [] }, /* B8 — textbox line 3, in colour */
+    { rows: [] }, /* B8 — textbox line 2 (2s, multi-frame box) */
+    { rows: [] }, /* B9 — textbox line 3, in colour (2s, multi-frame box) */
     { rows: [3] },  /* B9 */
     { rows: [4] },  /* B10 — the division, with its three parts coloured */
     { rows: [5] },  /* B12 — the polynomial blue as it lands */
